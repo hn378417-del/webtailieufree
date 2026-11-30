@@ -1513,6 +1513,7 @@ function escapeHtml(str) {
         (!m.sender_email && m.sender_name === currentUser.name)
       ));
       const isRecalled = m.content === '__RECALLED__';
+      const isAdminMsg = m.sender_role === 'admin' && !isRecalled;
       const isPinned = !!m.is_pinned && !isRecalled;
       const roleLabel = m.sender_role === 'admin'
         ? '🛡️ Admin'
@@ -1560,7 +1561,7 @@ function escapeHtml(str) {
         : '';
 
       return `
-        <div class="chat-msg ${isMe ? 'me' : 'other'}" style="${pinStyle}">
+        <div class="chat-msg ${isMe ? 'me' : 'other'} ${isAdminMsg ? 'admin-glow' : ''}" style="${pinStyle}">
           <div class="chat-meta" style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
             <span>${roleLabel} • ${escapeHtml(m.sender_name || 'Người dùng')}${pinBadgeHtml}</span>
             <span>${actionsHtml}</span>
@@ -3006,5 +3007,45 @@ function escapeHtml(str) {
     </div>
   </div>
 </footer>
+<style>
+  /* Mở rộng kích thước khung chat */
+  #chatDrawer.chat-drawer {
+    width: 420px !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+  #chatMessagesBox.chat-messages {
+    height: 390px !important;
+    max-height: 58vh !important;
+  }
+
+  /* Căn gọn thanh nhập tin nhắn để không bị tràn sang phải */
+  #chatDrawer .chat-input-bar {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 10px 12px !important;
+  }
+  #chatDrawer .chat-input-bar input {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  /* Hiệu ứng viền phát sáng nhấp nháy VIP cho tin nhắn Admin */
+  @keyframes adminGlowPulse {
+    0%, 100% {
+      border-color: #2563eb;
+      box-shadow: 0 0 8px rgba(37, 99, 235, 0.45), inset 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+    50% {
+      border-color: #f59e0b;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.8), inset 0 0 6px rgba(245, 158, 11, 0.18);
+    }
+  }
+
+  .chat-msg.admin-glow {
+    border: 2px solid #2563eb !important;
+    animation: adminGlowPulse 1.6s infinite ease-in-out !important;
+  }
+</style>
 </body>
 </html>

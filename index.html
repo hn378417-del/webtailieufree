@@ -2734,18 +2734,36 @@ function escapeHtml(str) {
     border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   }
 </style>
- <style>
-  /* HÌNH NỀN VŨ TRỤ & THUNG LŨNG NÚI RỪNG 4K TOÀN MÀN HÌNH */
+<!-- NỀN VŨ TRỤ 4K SẮC NÉT & HIỆU ỨNG LƯỚT MƯỢT NHƯ VIDEO MẪU -->
+<style>
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* 1. HÌNH NỀN VŨ TRỤ & NÚI RỪNG CHUẨN 4K (3840PX) */
   html, body {
     min-height: 100vh;
-    background-color: #04141a !important;
+    background-color: #031016 !important;
     background-image:
-      linear-gradient(180deg, rgba(4, 20, 26, 0.22) 0%, rgba(6, 40, 51, 0.45) 55%, rgba(4, 20, 26, 0.82) 100%),
-      url('./bg-universe.png') !important;
+      linear-gradient(180deg, rgba(3, 16, 22, 0.25) 0%, rgba(6, 40, 51, 0.52) 55%, rgba(3, 16, 22, 0.88) 100%),
+      url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=3840&q=95') !important;
     background-attachment: fixed !important;
     background-size: cover !important;
     background-position: center center !important;
     background-repeat: no-repeat !important;
+  }
+
+  /* Thanh chỉ báo tiến độ lướt trang trên mép trên cùng */
+  #scroll-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24);
+    z-index: 99999;
+    pointer-events: none;
+    transition: width 0.1s ease-out;
   }
 
   /* Hiệu ứng kính mờ nổi bật cho các khung nội dung */
@@ -2755,11 +2773,37 @@ function escapeHtml(str) {
   .roadmap-wrap,
   .card,
   .panel-box {
-    background: rgba(255, 255, 255, 0.90) !important;
+    background: rgba(255, 255, 255, 0.91) !important;
     backdrop-filter: blur(14px) !important;
     -webkit-backdrop-filter: blur(14px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.55) !important;
-    box-shadow: 0 16px 38px rgba(4, 20, 26, 0.18) !important;
+    border: 1px solid rgba(255, 255, 255, 0.58) !important;
+    box-shadow: 0 16px 38px rgba(3, 16, 22, 0.18) !important;
+  }
+
+  /* 2. HIỆU ỨNG TRỒI LÊN & HIỆN DẦN KHI LƯỚT CHUỘT (SCROLL REVEAL) */
+  .edu-reveal {
+    opacity: 0;
+    transform: translateY(32px) scale(0.985);
+    transition:
+      opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .edu-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* Hiệu ứng nhấc nhẹ mượt mà khi di chuột vào từng thẻ */
+  .daily-quiz-card,
+  .streak-rank-card,
+  .flip-card,
+  .rm-phase-card {
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease !important;
+  }
+  .daily-quiz-card:hover,
+  .streak-rank-card:hover {
+    transform: translateY(-4px);
   }
 
   /* Bung chân trang QR tràn viền 100% chiều rộng màn hình */
@@ -2771,10 +2815,65 @@ function escapeHtml(str) {
     margin-left: -50vw !important;
     margin-right: -50vw !important;
     margin-bottom: -40px !important;
-    background: linear-gradient(180deg, rgba(6, 40, 51, 0.92) 0%, #04141a 100%) !important;
+    background: linear-gradient(180deg, rgba(6, 40, 51, 0.94) 0%, #031016 100%) !important;
     border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
   }
 </style>
+
+<div id="scroll-progress-bar"></div>
+
+<script>
+  (function () {
+    // 1. Kích hoạt hiệu ứng lướt hiện dần cho tất cả các khối & thẻ trên trang
+    function initSmoothScrollReveal() {
+      const targets = document.querySelectorAll(
+        '.hero, .card, .panel-box, .daily-quiz-card, .streak-rank-card, .flip-deck-wrap, .flip-card, .roadmap-wrap, .rm-phase-card, .edushare-footer'
+      );
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+      );
+
+      targets.forEach((el, idx) => {
+        el.classList.add('edu-reveal');
+        // Tạo độ trễ nối đuôi nhẹ cho các thẻ nằm cạnh nhau
+        el.style.transitionDelay = `${(idx % 3) * 90}ms`;
+        observer.observe(el);
+      });
+    }
+
+    // 2. Cập nhật thanh tiến trình lướt & chiều sâu Parallax của nền 4K
+    function onScrollEffects() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+
+      const bar = document.getElementById('scroll-progress-bar');
+      if (bar) bar.style.width = `${pct}%`;
+
+      // Dịch nhẹ nền theo nhịp cuộn để tạo cảm giác chiều sâu không gian
+      const yOffset = Math.round(scrollTop * 0.12);
+      document.body.style.backgroundPosition = `center calc(50% - ${yOffset}px)`;
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSmoothScrollReveal);
+    } else {
+      initSmoothScrollReveal();
+    }
+    // Quét lại sau 1.2s cho các thẻ tải dữ liệu từ Supabase
+    setTimeout(initSmoothScrollReveal, 1200);
+    window.addEventListener('scroll', onScrollEffects, { passive: true });
+  })();
+</script>
 
 <section class="daily-phy-section" id="daily-physics-challenge">
   <div class="daily-phy-grid">

@@ -2988,7 +2988,395 @@ function escapeHtml(str) {
     setTimeout(loadStreakLeaderboard, 1500);
   })();
 </script>
+<!-- MẢNH GHÉP 2: BỘ THẺ LẬT 3D - CÔNG THỨC & BẪY LÝ THUYẾT VẬT LÝ 12 -->
+<style>
+  .flip-deck-section {
+    max-width: 1140px;
+    margin: 28px auto 0;
+    padding: 0 20px;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+  .flip-deck-wrap {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 24px 26px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+  }
+  .fd-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .fd-title-group h3 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fd-title-group p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+  }
+  .fd-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .fd-progress-pill {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 13px;
+    border-radius: 999px;
+  }
+  .fd-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .fd-tab {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .fd-tab:hover {
+    border-color: #2563eb;
+    color: #2563eb;
+  }
+  .fd-tab.active {
+    background: #062833;
+    border-color: #062833;
+    color: #ffffff;
+  }
+  .fd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 18px;
+  }
+  /* Khung 3D Flip Card */
+  .flip-card {
+    background: transparent;
+    height: 235px;
+    perspective: 1000px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+  .flip-card.is-flipped .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+  .flip-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  /* Mặt trước */
+  .flip-front {
+    background: linear-gradient(145deg, #f8fafc 0%, #eff6ff 100%);
+    border: 1.5px solid #dbeafe;
+    color: #0f172a;
+  }
+  .flip-card.is-mastered .flip-front {
+    border-color: #10b981;
+    background: linear-gradient(145deg, #f0fdf4 0%, #ecfdf5 100%);
+  }
+  .ff-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ff-tag {
+    font-size: 11px;
+    font-weight: 800;
+    color: #1d4ed8;
+    background: #dbeafe;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .flip-card.is-mastered .ff-tag {
+    color: #047857;
+    background: #d1fae5;
+  }
+  .ff-status {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .ff-title {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.4;
+    margin: 8px 0;
+  }
+  .ff-prompt {
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.55;
+  }
+  .ff-hint {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  /* Mặt sau */
+  .flip-back {
+    background: linear-gradient(145deg, #062833 0%, #0f3d4c 100%);
+    border: 1.5px solid #1e40af;
+    color: #ffffff;
+    transform: rotateY(180deg);
+  }
+  .fb-formula {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #fde68a;
+    text-align: center;
+    letter-spacing: 0.3px;
+  }
+  .fb-trap {
+    font-size: 12.5px;
+    color: #e2e8f0;
+    line-height: 1.55;
+    margin: 8px 0;
+  }
+  .fb-trap strong {
+    color: #fca5a5;
+  }
+  .fb-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .fb-master-btn {
+    background: #10b981;
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .fb-master-btn.undo {
+    background: rgba(255, 255, 255, 0.18);
+    color: #e2e8f0;
+  }
+  .fb-flip-note {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+</style>
 
+<section class="flip-deck-section" id="physics-flashcards">
+  <div class="flip-deck-wrap">
+    <div class="fd-top-bar">
+      <div class="fd-title-group">
+        <h3>🃏 Sổ Tay Công Thức & Bẫy Lý Thuyết 3D</h3>
+        <p>Chạm vào từng thẻ để lật xem công thức chuẩn và cảnh báo lỗi sai hay mất điểm trong đề thi Vật lý 12.</p>
+      </div>
+      <div class="fd-controls">
+        <span class="fd-progress-pill" id="fd-mastered-count">✅ Đã thuộc: 0/6 thẻ</span>
+      </div>
+    </div>
+
+    <div class="fd-tabs">
+      <button type="button" class="fd-tab active" onclick="filterPhysicsCards('all', this)">Tất cả (06)</button>
+      <button type="button" class="fd-tab" onclick="filterPhysicsCards('thermo', this)">🔥 Nhiệt & Khí lí tưởng</button>
+      <button type="button" class="fd-tab" onclick="filterPhysicsCards('mag', this)">🧲 Từ trường & Cảm ứng</button>
+      <button type="button" class="fd-tab" onclick="filterPhysicsCards('nuclear', this)">⚛️ Vật lý Hạt nhân</button>
+    </div>
+
+    <div class="fd-grid" id="fd-cards-grid"></div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const FLASHCARDS_DATA = [
+      {
+        id: 'fc-thermo-1',
+        cat: 'thermo',
+        tag: 'Chương 1 • Nhiệt động lực học',
+        title: 'Định luật I Nhiệt động lực học',
+        prompt: 'Mối liên hệ giữa độ biến thiên nội năng ΔU, công A và nhiệt lượng Q? Quy ước dấu nào hay bị nhầm?',
+        formula: 'ΔU = A + Q',
+        trap: '⚠️ Bẫy dấu: Hệ NHẬN nhiệt (Q > 0), TỎA nhiệt (Q < 0); NHẬN công (A > 0), THỰC HIỆN công (A < 0). Quá trình đẳng tích thì A = 0.'
+      },
+      {
+        id: 'fc-thermo-2',
+        cat: 'thermo',
+        tag: 'Chương 1 • Chuyển thể',
+        title: 'Nhiệt nóng chảy & Nhiệt hóa hơi riêng',
+        prompt: 'Tính nhiệt lượng làm nóng chảy hoàn toàn hoặc hóa hơi hoàn toàn khối chất ở nhiệt độ sôi/nóng chảy?',
+        formula: 'Q = λ · m   |   Q = L · m',
+        trap: '⚠️ Bẫy đề thi: Trong suốt quá trình chuyển thể, NHIỆT ĐỘ KHÔNG ĐỔI. Nhớ đổi khối lượng m về kg và kJ về J (× 1000).'
+      },
+      {
+        id: 'fc-thermo-3',
+        cat: 'thermo',
+        tag: 'Chương 2 • Khí lí tưởng',
+        title: 'Phương trình trạng thái Khí lí tưởng',
+        prompt: 'Công thức liên hệ áp suất p, thể tích V và nhiệt độ T giữa hai trạng thái của một lượng khí xác định?',
+        formula: '(p₁ · V₁) / T₁ = (p₂ · V₂) / T₂',
+        trap: '⚠️ Bẫy chết người: Nhiệt độ T BẮT BUỘC đổi sang Kelvin: T(K) = t(°C) + 273. Thay trực tiếp độ C là sai ngay!'
+      },
+      {
+        id: 'fc-mag-1',
+        cat: 'mag',
+        tag: 'Chương 3 • Từ trường',
+        title: 'Lực từ tác dụng lên đoạn dây mang dòng điện',
+        prompt: 'Độ lớn lực từ F tác dụng lên đoạn dây dài l mang dòng điện I đặt trong từ trường đều B?',
+        formula: 'F = B · I · l · sin(α)',
+        trap: '⚠️ Bẫy góc α: α là góc hợp bởi dây dẫn và vectơ cảm ứng từ B. Nếu dây đặt SONG SONG đường sức từ thì α = 0° ⇒ F = 0.'
+      },
+      {
+        id: 'fc-mag-2',
+        cat: 'mag',
+        tag: 'Chương 3 • Cảm ứng điện từ',
+        title: 'Từ thông & Suất điện động cảm ứng',
+        prompt: 'Công thức tính từ thông Φ qua khung dây N vòng và độ lớn suất điện động cảm ứng |e_c|?',
+        formula: 'Φ = N·B·S·cos(α)  |  |e_c| = |ΔΦ / Δt|',
+        trap: '⚠️ Bẫy góc α: α là góc giữa PHÁP TUYẾN n⃗ và B⃗. Nếu đề cho góc giữa mặt phẳng khung và B⃗ bằng 30° thì α = 90° − 30° = 60°!'
+      },
+      {
+        id: 'fc-nuc-1',
+        cat: 'nuclear',
+        tag: 'Chương 4 • Phóng xạ',
+        title: 'Định luật Phóng xạ & Chu kì bán rã T',
+        prompt: 'Phân biệt số hạt nhân (hoặc khối lượng) CÒN LẠI và ĐÃ BỊ PHÂN RÃ sau thời gian t?',
+        formula: 'N = N₀ · 2⁻ᵗ/ᵀ   |   ΔN = N₀ · (1 − 2⁻ᵗ/ᵀ)',
+        trap: '⚠️ Bẫy đọc đề: Luôn gạch chân chữ "CÒN LẠI" (tính m, N) hay "ĐÃ BỊ PHÂN RÃ" (tính Δm = m₀ − m) trước khi bấm máy tính!'
+      }
+    ];
+
+    let activeCardCat = 'all';
+
+    function getMasteredIds() {
+      try {
+        return JSON.parse(localStorage.getItem('edushare_mastered_fc') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function updateMasteredCounter() {
+      const mastered = getMasteredIds();
+      const el = document.getElementById('fd-mastered-count');
+      if (el) {
+        el.textContent = `✅ Đã thuộc: ${mastered.length}/${FLASHCARDS_DATA.length} thẻ`;
+      }
+    }
+
+    window.toggleMasteredCard = function (e, cardId) {
+      e.stopPropagation();
+      const list = getMasteredIds();
+      const idx = list.indexOf(cardId);
+      if (idx > -1) list.splice(idx, 1);
+      else list.push(cardId);
+      localStorage.setItem('edushare_mastered_fc', JSON.stringify(list));
+      renderPhysicsFlashcards();
+    };
+
+    window.filterPhysicsCards = function (cat, btn) {
+      activeCardCat = cat;
+      document.querySelectorAll('.fd-tab').forEach(t => t.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderPhysicsFlashcards();
+    };
+
+    function renderPhysicsFlashcards() {
+      const grid = document.getElementById('fd-cards-grid');
+      if (!grid) return;
+      const mastered = getMasteredIds();
+      const items = activeCardCat === 'all'
+        ? FLASHCARDS_DATA
+        : FLASHCARDS_DATA.filter(c => c.cat === activeCardCat);
+
+      grid.innerHTML = items.map(card => {
+        const isDone = mastered.includes(card.id);
+        return `
+          <div class="flip-card ${isDone ? 'is-mastered' : ''}" onclick="this.classList.toggle('is-flipped')">
+            <div class="flip-card-inner">
+              <div class="flip-face flip-front">
+                <div>
+                  <div class="ff-head">
+                    <span class="ff-tag">${card.tag}</span>
+                    <span class="ff-status">${isDone ? '🌟 Đã thuộc' : 'Chưa thuộc'}</span>
+                  </div>
+                  <div class="ff-title">${card.title}</div>
+                  <div class="ff-prompt">${card.prompt}</div>
+                </div>
+                <div class="ff-hint">
+                  <span>👆 Chạm để lật xem công thức</span>
+                  <span>↻ 3D</span>
+                </div>
+              </div>
+
+              <div class="flip-face flip-back">
+                <div>
+                  <div class="fb-formula">${card.formula}</div>
+                  <div class="fb-trap">${card.trap}</div>
+                </div>
+                <div class="fb-actions">
+                  <button type="button" class="fb-master-btn ${isDone ? 'undo' : ''}" onclick="toggleMasteredCard(event, '${card.id}')">
+                    ${isDone ? '↩️ Ôn lại thẻ này' : '✅ Đánh dấu đã thuộc'}
+                  </button>
+                  <span class="fb-flip-note">Chạm nền để lật lại</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateMasteredCounter();
+    }
+
+    renderPhysicsFlashcards();
+  })();
+</script>
   <footer class="edushare-footer">
   <div class="edushare-footer-inner">
     <div>

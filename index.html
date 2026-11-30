@@ -3377,6 +3377,347 @@ function escapeHtml(str) {
     renderPhysicsFlashcards();
   })();
 </script>
+<!-- MẢNH GHÉP 3: LỘ TRÌNH CHINH PHỤC 192 NGÀY - KỲ THI THPTQG 2027 -->
+<style>
+  .roadmap-section {
+    max-width: 1140px;
+    margin: 28px auto 0;
+    padding: 0 20px;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+  .roadmap-wrap {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 26px 28px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+  }
+  .rm-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .rm-title-box h3 {
+    font-size: 18.5px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 4px;
+  }
+  .rm-title-box p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+  }
+  .rm-overall-box {
+    min-width: 220px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 10px 14px;
+  }
+  .rm-overall-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 6px;
+  }
+  .rm-overall-pct {
+    color: #2563eb;
+  }
+  .rm-bar-bg {
+    width: 100%;
+    height: 7px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .rm-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #062833, #2563eb, #10b981);
+    border-radius: 999px;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .rm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(305px, 1fr));
+    gap: 18px;
+  }
+  .rm-phase-card {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .rm-phase-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.07);
+  }
+  .rm-phase-card.is-current {
+    background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+    border-color: #3b82f6;
+  }
+  .rm-phase-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .rm-step-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+  }
+  .rm-step-1 { background: #dbeafe; color: #1d4ed8; }
+  .rm-step-2 { background: #fef3c7; color: #b45309; }
+  .rm-step-3 { background: #fee2e2; color: #b91c1c; }
+  .rm-days-tag {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .rm-phase-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 6px;
+  }
+  .rm-phase-desc {
+    font-size: 12.5px;
+    color: #64748b;
+    line-height: 1.55;
+    margin: 0 0 14px;
+  }
+  .rm-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .rm-check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1e293b;
+    cursor: pointer;
+    line-height: 1.45;
+    transition: all 0.2s ease;
+  }
+  .rm-check-item:hover {
+    border-color: #93c5fd;
+  }
+  .rm-check-item input[type="checkbox"] {
+    margin-top: 2px;
+    width: 15px;
+    height: 15px;
+    accent-color: #10b981;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .rm-check-item.checked {
+    background: #f0fdf4;
+    border-color: #a7f3d0;
+    color: #065f46;
+    text-decoration: line-through;
+    opacity: 0.88;
+  }
+  .rm-quick-bar {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rm-quick-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .rm-quick-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .rm-action-btn {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #0f172a;
+    border-radius: 10px;
+    padding: 7px 13px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .rm-action-btn:hover {
+    background: #062833;
+    border-color: #062833;
+    color: #ffffff;
+  }
+</style>
+
+<section class="roadmap-section" id="exam-roadmap">
+  <div class="roadmap-wrap">
+    <div class="rm-header">
+      <div class="rm-title-box">
+        <h3>🗺️ Lộ Trình Chinh Phục 192 Ngày — Mục Tiêu THPTQG 2027</h3>
+        <p>Chia nhỏ mục tiêu theo từng chặng để bứt phá điểm số Vật lý 12 và các môn thi quan trọng.</p>
+      </div>
+      <div class="rm-overall-box">
+        <div class="rm-overall-top">
+          <span>Tiến độ cột mốc</span>
+          <span class="rm-overall-pct" id="rm-progress-text">0/9 (0%)</span>
+        </div>
+        <div class="rm-bar-bg">
+          <div class="rm-bar-fill" id="rm-progress-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rm-grid" id="rm-phases-grid"></div>
+
+    <div class="rm-quick-bar">
+      <span class="rm-quick-label">⚡ Hành động nhanh hôm nay:</span>
+      <div class="rm-quick-btns">
+        <a href="#daily-physics-challenge" class="rm-action-btn">🎯 Giải câu Vật lý hôm nay</a>
+        <a href="#physics-flashcards" class="rm-action-btn">🃏 Lật thẻ công thức 3D</a>
+        <button type="button" class="rm-action-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">📚 Lên kho tài liệu</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const ROADMAP_PHASES = [
+      {
+        stepClass: 'rm-step-1',
+        badge: 'CHẶNG 1 • ĐANG DIỄN RA',
+        days: 'Ngày 192 → 120',
+        isCurrent: true,
+        title: 'Xây Nền Tảng & Thí Nghiệm',
+        desc: 'Hiểu sâu bản chất hiện tượng vật lý, nắm chắc thí nghiệm thực hành và không để mất điểm câu nhận biết.',
+        tasks: [
+          { id: 'rm-1a', text: 'Nắm vững Vật lý Nhiệt & Khí lí tưởng (đổi chuẩn đơn vị Kelvin, J, Pa)' },
+          { id: 'rm-1b', text: 'Thuộc sạch 6 thẻ công thức & bẫy lý thuyết trong Sổ Tay 3D' },
+          { id: 'rm-1c', text: 'Duy trì chuỗi giải 1 câu Vật lý mỗi ngày tối thiểu 7 ngày liên tiếp' }
+        ]
+      },
+      {
+        stepClass: 'rm-step-2',
+        badge: 'CHẶNG 2 • TĂNG TỐC',
+        days: 'Ngày 120 → 45',
+        isCurrent: false,
+        title: 'Thành Thạo Đúng/Sai & Trả Lời Ngắn',
+        desc: 'Luyện phản xạ xử lý các câu hỏi phân hóa dạng Đúng/Sai 4 ý và bài toán điền đáp án số chính xác.',
+        tasks: [
+          { id: 'rm-2a', text: 'Làm trọn bộ chuyên đề Từ trường & Cảm ứng điện từ không sai quy tắc bàn tay' },
+          { id: 'rm-2b', text: 'Luyện kỹ dạng Đúng/Sai Vật lý Nhiệt & Hạt nhân đạt từ 80% số ý đúng' },
+          { id: 'rm-2c', text: 'Tổng hợp sổ tay các lỗi làm tròn số & đổi đơn vị hay gặp trong đề' }
+        ]
+      },
+      {
+        stepClass: 'rm-step-3',
+        badge: 'CHẶNG 3 • VỀ ĐÍCH',
+        days: 'Ngày 45 → 0',
+        isCurrent: false,
+        title: 'Tổng Ôn & Luyện Đề Thực Chiến',
+        desc: 'Rèn áp lực thời gian 50 phút như phòng thi thật, tối ưu chiến thuật phân bổ thời gian làm bài.',
+        tasks: [
+          { id: 'rm-3a', text: 'Giải tối thiểu 15 đề thi thử chuẩn cấu trúc có bấm giờ nghiêm túc' },
+          { id: 'rm-3b', text: 'Rà soát lại toàn bộ câu hỏi từng làm sai cùng Gia Sư AI Gemini' },
+          { id: 'rm-3c', text: 'Giữ nhịp sinh hoạt điều độ, tự tin bứt phá điểm số trong ngày thi chính thức' }
+        ]
+      }
+    ];
+
+    function getCheckedTasks() {
+      try {
+        return JSON.parse(localStorage.getItem('edushare_roadmap_checks') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    window.toggleRoadmapTask = function (taskId) {
+      const list = getCheckedTasks();
+      const idx = list.indexOf(taskId);
+      if (idx > -1) list.splice(idx, 1);
+      else list.push(taskId);
+      localStorage.setItem('edushare_roadmap_checks', JSON.stringify(list));
+      renderExamRoadmap();
+    };
+
+    function renderExamRoadmap() {
+      const grid = document.getElementById('rm-phases-grid');
+      if (!grid) return;
+      const checked = getCheckedTasks();
+      let totalTasks = 0;
+      let doneTasks = 0;
+
+      grid.innerHTML = ROADMAP_PHASES.map(phase => {
+        const tasksHtml = phase.tasks.map(t => {
+          totalTasks++;
+          const isDone = checked.includes(t.id);
+          if (isDone) doneTasks++;
+          return `
+            <label class="rm-check-item ${isDone ? 'checked' : ''}">
+              <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleRoadmapTask('${t.id}')" />
+              <span>${t.text}</span>
+            </label>
+          `;
+        }).join('');
+
+        return `
+          <div class="rm-phase-card ${phase.isCurrent ? 'is-current' : ''}">
+            <div>
+              <div class="rm-phase-top">
+                <span class="rm-step-badge ${phase.stepClass}">${phase.badge}</span>
+                <span class="rm-days-tag">⏳ ${phase.days}</span>
+              </div>
+              <h4 class="rm-phase-title">${phase.title}</h4>
+              <p class="rm-phase-desc">${phase.desc}</p>
+            </div>
+            <div class="rm-checklist">${tasksHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+      const textEl = document.getElementById('rm-progress-text');
+      const barEl = document.getElementById('rm-progress-bar');
+      if (textEl) textEl.textContent = `${doneTasks}/${totalTasks} (${pct}%)`;
+      if (barEl) barEl.style.width = `${pct}%`;
+    }
+
+    renderExamRoadmap();
+  })();
+</script>
+  
   <footer class="edushare-footer">
   <div class="edushare-footer-inner">
     <div>

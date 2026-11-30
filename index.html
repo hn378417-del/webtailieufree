@@ -2343,5 +2343,118 @@ function escapeHtml(str) {
       await fetchAllData();
     })();
   </script>
+<!-- CHÂN TRANG GIỚI THIỆU & MÃ QR TRUY CẬP NHANH -->
+<style>
+  .edushare-footer {
+    background: linear-gradient(135deg, #062833 0%, #0a3847 100%);
+    color: #e2e8f0;
+    padding: 36px 20px;
+    margin-top: 48px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+  .edushare-footer-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .edushare-footer-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #93c5fd;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .edushare-footer-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 0 0 8px;
+    line-height: 1.25;
+  }
+  .edushare-footer-meta {
+    font-size: 13.5px;
+    color: #e2e8f0;
+    line-height: 1.7;
+    margin: 0;
+  }
+  .edushare-footer-meta strong {
+    color: #ffffff;
+    font-weight: 700;
+  }
+  .edushare-footer-tech {
+    font-size: 12px;
+    color: #94a3b8;
+    margin: 8px 0 0;
+  }
+  .edushare-qr-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+    max-width: 340px;
+  }
+  .edushare-qr-card img {
+    width: 84px;
+    height: 84px;
+    border-radius: 8px;
+    display: block;
+    flex-shrink: 0;
+  }
+  .edushare-qr-text strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+  .edushare-qr-text span {
+    display: block;
+    font-size: 11.5px;
+    color: #475569;
+    line-height: 1.45;
+  }
+</style>
+
+<footer class="edushare-footer">
+  <div class="edushare-footer-inner">
+    <div>
+      <span class="edushare-footer-badge">DỰ ÁN HỌC TẬP MỞ • TIN HỌC & VẬT LÝ</span>
+      <h3 class="edushare-footer-title">EduShare Mở — Kho Tài Liệu & AI Gia Sư</h3>
+      <p class="edushare-footer-meta">
+        Thực hiện bởi: <strong>Nguyễn Đăng Khoa</strong><br />
+        Lớp: <strong>12C3</strong> – Trường: <strong>Trường THPT Nguyễn Văn Linh</strong>
+      </p>
+      <p class="edushare-footer-tech">
+        Website được thiết kế bằng HTML5, CSS3, JavaScript, tích hợp Supabase & Gemini AI và xuất bản trực tuyến trên GitHub Pages.
+      </p>
+    </div>
+
+    <div class="edushare-qr-card">
+      <img
+        src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&color=062833&bgcolor=FFFFFF&margin=4&data=https%3A%2F%2Fhn378417-del.github.io%2Fwebtailieufree%2F"
+        alt="Mã QR truy cập EduShare Mở"
+        loading="lazy"
+      />
+      <div class="edushare-qr-text">
+        <strong>Quét mã QR truy cập</strong>
+        <span>Đưa camera điện thoại vào mã để mở trực tiếp trang web trên thiết bị di động</span>
+      </div>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

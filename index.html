@@ -2428,8 +2428,367 @@ function escapeHtml(str) {
     line-height: 1.45;
   }
 </style>
+<!-- MẢNH GHÉP 1: THỬ THÁCH VẬT LÝ 12 MỖI NGÀY -->
+<style>
+  .daily-quiz-wrap {
+    max-width: 1140px;
+    margin: 28px auto 0;
+    padding: 0 20px;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+  .daily-quiz-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 24px 26px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+    position: relative;
+    overflow: hidden;
+  }
+  .daily-quiz-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #062833, #2563eb, #f59e0b);
+  }
+  .dq-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .dq-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .dq-badge-main {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+  }
+  .dq-badge-topic {
+    background: #fef3c7;
+    color: #b45309;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .dq-streak {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .dq-question {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.6;
+    margin: 0 0 16px;
+  }
+  .dq-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+  }
+  .dq-opt-btn {
+    text-align: left;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 13px;
+    padding: 12px 15px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s ease;
+  }
+  .dq-opt-btn:hover:not(:disabled) {
+    border-color: #2563eb;
+    background: #eff6ff;
+    transform: translateY(-1px);
+  }
+  .dq-opt-btn:disabled {
+    cursor: default;
+  }
+  .dq-opt-key {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #0f172a;
+    flex-shrink: 0;
+  }
+  .dq-opt-btn.is-correct {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+  }
+  .dq-opt-btn.is-correct .dq-opt-key {
+    background: #10b981;
+    border-color: #10b981;
+    color: #ffffff;
+  }
+  .dq-opt-btn.is-wrong {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #991b1b;
+  }
+  .dq-opt-btn.is-wrong .dq-opt-key {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+  }
+  .dq-explain {
+    display: none;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 13px;
+    background: #f0f9ff;
+    border-left: 4px solid #0284c7;
+    font-size: 13.5px;
+    color: #0f172a;
+    line-height: 1.6;
+  }
+  .dq-explain.show {
+    display: block;
+    animation: dqFadeIn 0.28s ease;
+  }
+  .dq-footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed #e2e8f0;
+    font-size: 12.5px;
+    color: #64748b;
+  }
+  .dq-next-btn {
+    background: #062833;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .dq-next-btn:hover {
+    background: #2563eb;
+  }
+  @keyframes dqFadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
 
-<footer class="edushare-footer">
+<section class="daily-quiz-wrap" id="daily-physics-challenge">
+  <div class="daily-quiz-card">
+    <div class="dq-header">
+      <div class="dq-badges">
+        <span class="dq-badge-main">🎯 THỬ THÁCH VẬT LÝ 12 MỖI NGÀY</span>
+        <span class="dq-badge-topic" id="dq-topic">Vật lý 12</span>
+      </div>
+      <div class="dq-streak" id="dq-streak-box">🔥 Chuỗi ôn tập: 0 ngày • +1p Bảng Vàng</div>
+    </div>
+
+    <p class="dq-question" id="dq-question-text"></p>
+    <div class="dq-options" id="dq-options-box"></div>
+    <div class="dq-explain" id="dq-explain-box"></div>
+
+    <div class="dq-footer-bar">
+      <span id="dq-status-note">💡 Trả lời đúng câu hỏi đầu tiên mỗi ngày để nhận +1 điểm vào Bảng Vàng Chăm Học!</span>
+      <button type="button" class="dq-next-btn" onclick="nextPracticePhysicsQuestion()">🔄 Luyện thêm câu khác</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const PHYSICS_BANK = [
+      {
+        topic: "Chương 1 • Vật lý Nhiệt",
+        q: "Truyền cho một khối khí nhiệt lượng Q = 120 J, đồng thời thực hiện công A = 80 J lên khối khí đó. Độ biến thiên nội năng ΔU của khối khí bằng bao nhiêu?",
+        opts: ["ΔU = 40 J", "ΔU = 200 J", "ΔU = -40 J", "ΔU = -200 J"],
+        ans: 1,
+        explain: "Theo Định luật I Nhiệt động lực học: ΔU = A + Q. Vì khối khí nhận nhiệt (Q = +120 J) và nhận công (A = +80 J) nên ΔU = 80 + 120 = 200 J."
+      },
+      {
+        topic: "Chương 3 • Từ trường",
+        q: "Một đoạn dây dẫn thẳng dài 0,5 m mang dòng điện I = 4 A đặt vuông góc với đường sức của từ trường đều có cảm ứng từ B = 0,2 T. Độ lớn lực từ tác dụng lên đoạn dây là:",
+        opts: ["0,4 N", "0,8 N", "0,2 N", "4,0 N"],
+        ans: 0,
+        explain: "Áp dụng công thức lực từ: F = B · I · l · sin(90°) = 0,2 × 4 × 0,5 × 1 = 0,4 N."
+      },
+      {
+        topic: "Chương 4 • Vật lý Hạt nhân",
+        q: "Một chất phóng xạ có chu kì bán rã T = 10 ngày. Ban đầu có m₀ = 80 g chất đó. Sau thời gian t = 30 ngày, khối lượng chất phóng xạ ĐÃ BỊ PHÂN RÃ là:",
+        opts: ["10 g", "40 g", "70 g", "20 g"],
+        ans: 2,
+        explain: "Số chu kì bán rã: k = t / T = 30 / 10 = 3. Khối lượng còn lại: m = 80 × 2⁻³ = 10 g. Đề hỏi lượng ĐÃ BỊ PHÂN RÃ nên Δm = m₀ − m = 80 − 10 = 70 g (rất hay nhầm sang 10 g!)."
+      },
+      {
+        topic: "Chương 2 • Khí lí tưởng",
+        q: "Một lượng khí lí tưởng xác định ở áp suất p₁ = 2 atm có thể tích V₁ = 6 lít. Nén đẳng nhiệt khối khí để thể tích giảm còn V₂ = 4 lít thì áp suất của khí lúc này là:",
+        opts: ["1,33 atm", "3,0 atm", "4,0 atm", "2,5 atm"],
+        ans: 1,
+        explain: "Quá trình đẳng nhiệt tuân theo định luật Boyle: p₁·V₁ = p₂·V₂ ⇒ p₂ = (2 × 6) / 4 = 3,0 atm."
+      },
+      {
+        topic: "Chương 3 • Cảm ứng điện từ",
+        q: "Một khung dây phẳng diện tích S = 200 cm² đặt vuông góc với từ trường đều. Trong 0,05 s, cảm ứng từ tăng đều từ 0,1 T lên 0,5 T. Độ lớn suất điện động cảm ứng trong khung là:",
+        opts: ["1,6 V", "0,08 V", "0,16 V", "0,32 V"],
+        ans: 2,
+        explain: "Đổi S = 200 cm² = 0,02 m². Độ lớn suất điện động cảm ứng: |e_c| = |ΔΦ / Δt| = (S · |ΔB|) / Δt = (0,02 × 0,4) / 0,05 = 0,16 V."
+      }
+    ];
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const dayIndex = Math.floor(Date.now() / 86400000) % PHYSICS_BANK.length;
+    let currentQIdx = dayIndex;
+    let isBonusMode = true;
+
+    function getStreak() {
+      return parseInt(localStorage.getItem('edushare_phy_streak') || '0', 10);
+    }
+
+    function updateStreakUI() {
+      const doneToday = localStorage.getItem('edushare_phy_done_date') === todayKey;
+      const streak = getStreak();
+      const box = document.getElementById('dq-streak-box');
+      if (box) {
+        box.textContent = doneToday
+          ? `✅ Đã hoàn thành hôm nay • 🔥 Chuỗi ${streak} ngày`
+          : `🔥 Chuỗi ôn tập: ${streak} ngày • +1p Bảng Vàng`;
+      }
+    }
+
+    async function syncLeaderboardBonus() {
+      if (typeof sb === 'undefined' || typeof currentUser === 'undefined' || !currentUser) return false;
+      try {
+        const { data: rows } = await sb.from('study_leaderboard').select('*').limit(50);
+        if (!rows) return false;
+        const me = rows.find(r =>
+          (r.email && currentUser.email && r.email === currentUser.email) ||
+          (r.user_email && currentUser.email && r.user_email === currentUser.email) ||
+          (r.name && currentUser.name && r.name === currentUser.name) ||
+          (r.user_name && currentUser.name && r.user_name === currentUser.name)
+        );
+        if (me) {
+          const scoreCol = ['minutes', 'points', 'score', 'study_minutes'].find(k => typeof me[k] === 'number');
+          if (scoreCol) {
+            await sb.from('study_leaderboard').update({ [scoreCol]: me[scoreCol] + 1 }).eq('id', me.id);
+            if (typeof fetchLeaderboard === 'function') await fetchLeaderboard();
+            if (typeof loadLeaderboard === 'function') await loadLeaderboard();
+            return true;
+          }
+        }
+      } catch (err) {
+        console.warn('Leaderboard sync skipped:', err);
+      }
+      return false;
+    }
+
+    function renderDailyQuestion(idx) {
+      const item = PHYSICS_BANK[idx];
+      document.getElementById('dq-topic').textContent = item.topic;
+      document.getElementById('dq-question-text').textContent = item.q;
+      const explainBox = document.getElementById('dq-explain-box');
+      explainBox.className = 'dq-explain';
+      explainBox.innerHTML = '';
+
+      const optsBox = document.getElementById('dq-options-box');
+      optsBox.innerHTML = '';
+      const keys = ['A', 'B', 'C', 'D'];
+
+      item.opts.forEach((optText, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dq-opt-btn';
+        btn.innerHTML = `<span class="dq-opt-key">${keys[i]}</span><span>${optText}</span>`;
+        btn.onclick = () => handleAnswer(i, btn);
+        optsBox.appendChild(btn);
+      });
+
+      updateStreakUI();
+    }
+
+    async function handleAnswer(chosenIdx, clickedBtn) {
+      const item = PHYSICS_BANK[currentQIdx];
+      const allBtns = document.querySelectorAll('#dq-options-box .dq-opt-btn');
+      allBtns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.ans) b.classList.add('is-correct');
+      });
+
+      const isCorrect = chosenIdx === item.ans;
+      if (!isCorrect) clickedBtn.classList.add('is-wrong');
+
+      const explainBox = document.getElementById('dq-explain-box');
+      let bonusMsg = '';
+
+      if (isCorrect && isBonusMode && localStorage.getItem('edushare_phy_done_date') !== todayKey) {
+        localStorage.setItem('edushare_phy_done_date', todayKey);
+        localStorage.setItem('edushare_phy_streak', String(getStreak() + 1));
+        updateStreakUI();
+        const synced = await syncLeaderboardBonus();
+        bonusMsg = synced
+          ? ' 🎉 <strong>Đã cộng +1 điểm lên Bảng Vàng Chăm Học!</strong>'
+          : ' 🎉 <strong>Hoàn thành thử thách hôm nay (+1 chuỗi ngày học)!</strong>';
+        if (typeof showToast === 'function') {
+          showToast('🎯 Xuất sắc! Bạn đã hoàn thành thử thách Vật lý hôm nay!');
+        }
+      }
+
+      explainBox.innerHTML =
+        `<strong>${isCorrect ? '✅ Chính xác!' : '❌ Chưa đúng rồi!'}</strong>${bonusMsg}<br>` +
+        `<span style="display:inline-block;margin-top:4px;">📘 <strong>Lời giải:</strong> ${item.explain}</span>`;
+      explainBox.classList.add('show');
+    }
+
+    window.nextPracticePhysicsQuestion = function () {
+      isBonusMode = false;
+      currentQIdx = (currentQIdx + 1) % PHYSICS_BANK.length;
+      document.getElementById('dq-status-note').textContent = '📖 Chế độ luyện tập tự do (không giới hạn số câu).';
+      renderDailyQuestion(currentQIdx);
+    };
+
+    renderDailyQuestion(currentQIdx);
+  })();
+</script>
+
+  <footer class="edushare-footer">
   <div class="edushare-footer-inner">
     <div>
       <span class="edushare-footer-badge">DỰ ÁN HỌC TẬP MỞ • TIN HỌC & VẬT LÝ</span>

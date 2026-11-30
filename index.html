@@ -2841,11 +2841,13 @@ function escapeHtml(str) {
         `;
       }).join('');
 
-      if (typeof currentUser !== 'undefined' && currentUser && currentUser.email) {
+     if (typeof currentUser !== 'undefined' && currentUser && currentUser.email) {
         const mine = data.find(r => r.email === currentUser.email);
-        if (mine) {
-          const validStreak = (mine.last_done_date === todayKey || mine.last_done_date === yesterdayKey) ? mine.streak : 0;
-          updateStreakBadge(validStreak, mine.last_done_date === todayKey);
+        if (mine && mine.last_done_date === todayKey) {
+          updateStreakBadge(mine.streak, true);
+        } else if (localStorage.getItem('edushare_phy_done_date') === todayKey && !window.__streakAutoSynced) {
+          window.__streakAutoSynced = true;
+          await recordCloudStreak();
         }
       }
     }

@@ -2907,6 +2907,13 @@ function escapeHtml(str) {
         }
 
         updateStreakBadge(finalStreak, true);
+        // Tự động đồng bộ lên BXH nếu máy đã hoàn thành hôm nay nhưng chưa lên bảng
+    setTimeout(async () => {
+      if (localStorage.getItem('edushare_phy_done_date') === todayKey && typeof currentUser !== 'undefined' && currentUser?.email) {
+        const { data } = await sb.from('physics_streaks').select('last_done_date').eq('email', currentUser.email).maybeSingle();
+        if (!data || data.last_done_date !== todayKey) await recordCloudStreak();
+      }
+    }, 2000);
         await loadStreakLeaderboard();
         return { synced: true, streak: finalStreak };
       } catch (e) {

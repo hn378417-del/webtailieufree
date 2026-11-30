@@ -2429,18 +2429,28 @@ function escapeHtml(str) {
   }
 </style>
 <!-- MẢNH GHÉP 1: THỬ THÁCH VẬT LÝ 12 MỖI NGÀY -->
+<!-- MẢNH GHÉP 1 (NÂNG CẤP): THỬ THÁCH VẬT LÝ 12 & BXH CHUỖI ÔN TẬP -->
 <style>
-  .daily-quiz-wrap {
+  .daily-phy-section {
     max-width: 1140px;
     margin: 28px auto 0;
     padding: 0 20px;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
-  .daily-quiz-card {
+  .daily-phy-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 0.85fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+  @media (max-width: 860px) {
+    .daily-phy-grid { grid-template-columns: 1fr; }
+  }
+  .daily-quiz-card, .streak-rank-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 20px;
-    padding: 24px 26px;
+    padding: 22px 24px;
     box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
     position: relative;
     overflow: hidden;
@@ -2448,18 +2458,23 @@ function escapeHtml(str) {
   .daily-quiz-card::before {
     content: "";
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: 0; left: 0; right: 0;
     height: 4px;
     background: linear-gradient(90deg, #062833, #2563eb, #f59e0b);
+  }
+  .streak-rank-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
   }
   .dq-header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 14px;
   }
   .dq-badges {
@@ -2476,7 +2491,6 @@ function escapeHtml(str) {
     font-weight: 800;
     padding: 4px 12px;
     border-radius: 999px;
-    letter-spacing: 0.4px;
   }
   .dq-badge-topic {
     background: #fef3c7;
@@ -2487,24 +2501,24 @@ function escapeHtml(str) {
     border-radius: 999px;
   }
   .dq-streak {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #0f172a;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
     padding: 5px 12px;
     border-radius: 999px;
   }
   .dq-question {
-    font-size: 15.5px;
+    font-size: 15px;
     font-weight: 700;
     color: #0f172a;
     line-height: 1.6;
-    margin: 0 0 16px;
+    margin: 0 0 14px;
   }
   .dq-options {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: 10px;
   }
   .dq-opt-btn {
@@ -2512,9 +2526,9 @@ function escapeHtml(str) {
     background: #f8fafc;
     border: 1.5px solid #e2e8f0;
     border-radius: 13px;
-    padding: 12px 15px;
+    padding: 11px 14px;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
     color: #1e293b;
     cursor: pointer;
@@ -2528,12 +2542,10 @@ function escapeHtml(str) {
     background: #eff6ff;
     transform: translateY(-1px);
   }
-  .dq-opt-btn:disabled {
-    cursor: default;
-  }
+  .dq-opt-btn:disabled { cursor: default; }
   .dq-opt-key {
-    width: 26px;
-    height: 26px;
+    width: 25px;
+    height: 25px;
     border-radius: 8px;
     background: #ffffff;
     border: 1px solid #cbd5e1;
@@ -2567,18 +2579,18 @@ function escapeHtml(str) {
   }
   .dq-explain {
     display: none;
-    margin-top: 16px;
-    padding: 14px 16px;
-    border-radius: 13px;
+    margin-top: 14px;
+    padding: 12px 15px;
+    border-radius: 12px;
     background: #f0f9ff;
     border-left: 4px solid #0284c7;
-    font-size: 13.5px;
+    font-size: 13px;
     color: #0f172a;
     line-height: 1.6;
   }
   .dq-explain.show {
     display: block;
-    animation: dqFadeIn 0.28s ease;
+    animation: dqFadeIn 0.25s ease;
   }
   .dq-footer-bar {
     display: flex;
@@ -2589,7 +2601,7 @@ function escapeHtml(str) {
     margin-top: 14px;
     padding-top: 12px;
     border-top: 1px dashed #e2e8f0;
-    font-size: 12.5px;
+    font-size: 12px;
     color: #64748b;
   }
   .dq-next-btn {
@@ -2597,15 +2609,90 @@ function escapeHtml(str) {
     color: #ffffff;
     border: none;
     border-radius: 10px;
-    padding: 7px 14px;
+    padding: 7px 13px;
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     transition: background 0.2s ease;
   }
-  .dq-next-btn:hover {
-    background: #2563eb;
+  .dq-next-btn:hover { background: #2563eb; }
+
+  /* Cột BXH Chuỗi Ôn Tập */
+  .sr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .sr-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+  }
+  .sr-sub {
+    font-size: 11.5px;
+    color: #64748b;
+    font-weight: 600;
+  }
+  .sr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 13px;
+  }
+  .sr-row.top-1 {
+    background: linear-gradient(90deg, #fffbeb, #fef3c7);
+    border-color: #fcd34d;
+  }
+  .sr-row.top-2 {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+  .sr-row.top-3 {
+    background: #fff7ed;
+    border-color: #fed7aa;
+  }
+  .sr-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: #0f172a;
+    min-width: 0;
+  }
+  .sr-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sr-pill {
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .sr-note {
+    margin-top: 12px;
+    font-size: 11.5px;
+    color: #64748b;
+    line-height: 1.5;
   }
   @keyframes dqFadeIn {
     from { opacity: 0; transform: translateY(5px); }
@@ -2613,23 +2700,38 @@ function escapeHtml(str) {
   }
 </style>
 
-<section class="daily-quiz-wrap" id="daily-physics-challenge">
-  <div class="daily-quiz-card">
-    <div class="dq-header">
-      <div class="dq-badges">
-        <span class="dq-badge-main">🎯 THỬ THÁCH VẬT LÝ 12 MỖI NGÀY</span>
-        <span class="dq-badge-topic" id="dq-topic">Vật lý 12</span>
+<section class="daily-phy-section" id="daily-physics-challenge">
+  <div class="daily-phy-grid">
+    <!-- Cột trái: Câu hỏi Vật lý 12 mỗi ngày -->
+    <div class="daily-quiz-card">
+      <div class="dq-header">
+        <div class="dq-badges">
+          <span class="dq-badge-main">🎯 THỬ THÁCH VẬT LÝ 12</span>
+          <span class="dq-badge-topic" id="dq-topic">Vật lý 12</span>
+        </div>
+        <div class="dq-streak" id="dq-streak-box">🔥 Chuỗi của bạn: 0 ngày</div>
       </div>
-      <div class="dq-streak" id="dq-streak-box">🔥 Chuỗi ôn tập: 0 ngày • +1p Bảng Vàng</div>
+
+      <p class="dq-question" id="dq-question-text"></p>
+      <div class="dq-options" id="dq-options-box"></div>
+      <div class="dq-explain" id="dq-explain-box"></div>
+
+      <div class="dq-footer-bar">
+        <span id="dq-status-note">💡 Giải đúng câu đầu tiên mỗi ngày để nối chuỗi & +1p Bảng Vàng!</span>
+        <button type="button" class="dq-next-btn" onclick="nextPracticePhysicsQuestion()">🔄 Luyện thêm câu khác</button>
+      </div>
     </div>
 
-    <p class="dq-question" id="dq-question-text"></p>
-    <div class="dq-options" id="dq-options-box"></div>
-    <div class="dq-explain" id="dq-explain-box"></div>
-
-    <div class="dq-footer-bar">
-      <span id="dq-status-note">💡 Trả lời đúng câu hỏi đầu tiên mỗi ngày để nhận +1 điểm vào Bảng Vàng Chăm Học!</span>
-      <button type="button" class="dq-next-btn" onclick="nextPracticePhysicsQuestion()">🔄 Luyện thêm câu khác</button>
+    <!-- Cột phải: BXH Chuỗi Ôn Tập -->
+    <div class="streak-rank-card">
+      <div class="sr-head">
+        <h3 class="sr-title">🔥 BXH Chuỗi Chăm Chỉ</h3>
+        <span class="sr-sub">Liên tiếp mỗi ngày</span>
+      </div>
+      <div class="sr-list" id="streak-leaderboard-list">
+        <div style="font-size:12.5px; color:#64748b; padding:10px 0;">Đang tải bảng xếp hạng chuỗi...</div>
+      </div>
+      <p class="sr-note">⚡ Duy trì giải đúng ít nhất 1 câu Vật lý mỗi ngày để giữ lửa chuỗi. Bỏ lỡ 1 ngày chuỗi sẽ tính lại từ 1!</p>
     </div>
   </div>
 </section>
@@ -2642,7 +2744,7 @@ function escapeHtml(str) {
         q: "Truyền cho một khối khí nhiệt lượng Q = 120 J, đồng thời thực hiện công A = 80 J lên khối khí đó. Độ biến thiên nội năng ΔU của khối khí bằng bao nhiêu?",
         opts: ["ΔU = 40 J", "ΔU = 200 J", "ΔU = -40 J", "ΔU = -200 J"],
         ans: 1,
-        explain: "Theo Định luật I Nhiệt động lực học: ΔU = A + Q. Vì khối khí nhận nhiệt (Q = +120 J) và nhận công (A = +80 J) nên ΔU = 80 + 120 = 200 J."
+        explain: "Theo Định luật I Nhiệt động lực học: ΔU = A + Q. Khối khí nhận nhiệt (Q = +120 J) và nhận công (A = +80 J) nên ΔU = 80 + 120 = 200 J."
       },
       {
         topic: "Chương 3 • Từ trường",
@@ -2656,7 +2758,7 @@ function escapeHtml(str) {
         q: "Một chất phóng xạ có chu kì bán rã T = 10 ngày. Ban đầu có m₀ = 80 g chất đó. Sau thời gian t = 30 ngày, khối lượng chất phóng xạ ĐÃ BỊ PHÂN RÃ là:",
         opts: ["10 g", "40 g", "70 g", "20 g"],
         ans: 2,
-        explain: "Số chu kì bán rã: k = t / T = 30 / 10 = 3. Khối lượng còn lại: m = 80 × 2⁻³ = 10 g. Đề hỏi lượng ĐÃ BỊ PHÂN RÃ nên Δm = m₀ − m = 80 − 10 = 70 g (rất hay nhầm sang 10 g!)."
+        explain: "Số chu kì bán rã: k = 30 / 10 = 3. Khối lượng còn lại: m = 80 × 2⁻³ = 10 g. Đề hỏi lượng ĐÃ BỊ PHÂN RÃ nên Δm = 80 − 10 = 70 g."
       },
       {
         topic: "Chương 2 • Khí lí tưởng",
@@ -2670,54 +2772,144 @@ function escapeHtml(str) {
         q: "Một khung dây phẳng diện tích S = 200 cm² đặt vuông góc với từ trường đều. Trong 0,05 s, cảm ứng từ tăng đều từ 0,1 T lên 0,5 T. Độ lớn suất điện động cảm ứng trong khung là:",
         opts: ["1,6 V", "0,08 V", "0,16 V", "0,32 V"],
         ans: 2,
-        explain: "Đổi S = 200 cm² = 0,02 m². Độ lớn suất điện động cảm ứng: |e_c| = |ΔΦ / Δt| = (S · |ΔB|) / Δt = (0,02 × 0,4) / 0,05 = 0,16 V."
+        explain: "Đổi S = 200 cm² = 0,02 m². Độ lớn suất điện động cảm ứng: |e_c| = (S · |ΔB|) / Δt = (0,02 × 0,4) / 0,05 = 0,16 V."
       }
     ];
 
-    const todayKey = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const todayKey = now.toISOString().slice(0, 10);
+    const yesterdayKey = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
     const dayIndex = Math.floor(Date.now() / 86400000) % PHYSICS_BANK.length;
     let currentQIdx = dayIndex;
     let isBonusMode = true;
 
-    function getStreak() {
-      return parseInt(localStorage.getItem('edushare_phy_streak') || '0', 10);
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    function updateStreakUI() {
-      const doneToday = localStorage.getItem('edushare_phy_done_date') === todayKey;
-      const streak = getStreak();
+    function getLocalStreak() {
+      const last = localStorage.getItem('edushare_phy_done_date');
+      const val = parseInt(localStorage.getItem('edushare_phy_streak') || '0', 10);
+      if (last !== todayKey && last !== yesterdayKey) return 0;
+      return val;
+    }
+
+    function updateStreakBadge(streakVal, doneToday) {
       const box = document.getElementById('dq-streak-box');
-      if (box) {
-        box.textContent = doneToday
-          ? `✅ Đã hoàn thành hôm nay • 🔥 Chuỗi ${streak} ngày`
-          : `🔥 Chuỗi ôn tập: ${streak} ngày • +1p Bảng Vàng`;
+      if (!box) return;
+      box.textContent = doneToday
+        ? `✅ Đã giữ chuỗi hôm nay • 🔥 ${streakVal} ngày`
+        : `🔥 Chuỗi của bạn: ${streakVal} ngày`;
+    }
+
+    async function loadStreakLeaderboard() {
+      const listEl = document.getElementById('streak-leaderboard-list');
+      if (!listEl || typeof sb === 'undefined') return;
+
+      const { data, error } = await sb
+        .from('physics_streaks')
+        .select('*')
+        .gt('streak', 0)
+        .order('streak', { ascending: false })
+        .order('updated_at', { ascending: true })
+        .limit(6);
+
+      if (error) {
+        listEl.innerHTML = `<div style="font-size:12.5px; color:#64748b;">Chưa kết nối được bảng xếp hạng chuỗi.</div>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        listEl.innerHTML = `<div style="font-size:12.5px; color:#64748b; padding:8px 0;">Chưa có ai ghi danh hôm nay — hãy giải câu bên cạnh để mở bát Top 1 nhé! 🚀</div>`;
+        return;
+      }
+
+      listEl.innerHTML = data.map((row, idx) => {
+        const activeStreak = (row.last_done_date === todayKey || row.last_done_date === yesterdayKey) ? row.streak : 0;
+        const rankIcon = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+        const topClass = idx === 0 ? 'top-1' : (idx === 1 ? 'top-2' : (idx === 2 ? 'top-3' : ''));
+        const roleIcon = row.user_role === 'admin' ? '🛡️' : (row.user_role === 'teacher' ? '👩‍🏫' : '🎓');
+        return `
+          <div class="sr-row ${topClass}">
+            <div class="sr-user">
+              <span>${rankIcon}</span>
+              <span class="sr-name">${roleIcon} ${esc(row.user_name)}</span>
+            </div>
+            <span class="sr-pill">🔥 ${activeStreak} ngày</span>
+          </div>
+        `;
+      }).join('');
+
+      if (typeof currentUser !== 'undefined' && currentUser && currentUser.email) {
+        const mine = data.find(r => r.email === currentUser.email);
+        if (mine) {
+          const validStreak = (mine.last_done_date === todayKey || mine.last_done_date === yesterdayKey) ? mine.streak : 0;
+          updateStreakBadge(validStreak, mine.last_done_date === todayKey);
+        }
       }
     }
 
-    async function syncLeaderboardBonus() {
-      if (typeof sb === 'undefined' || typeof currentUser === 'undefined' || !currentUser) return false;
+    async function recordCloudStreak() {
+      const prevDate = localStorage.getItem('edushare_phy_done_date');
+      const prevLocal = getLocalStreak();
+      const nextLocal = prevDate === yesterdayKey ? prevLocal + 1 : 1;
+      localStorage.setItem('edushare_phy_done_date', todayKey);
+      localStorage.setItem('edushare_phy_streak', String(nextLocal));
+      updateStreakBadge(nextLocal, true);
+
+      if (typeof sb === 'undefined' || typeof currentUser === 'undefined' || !currentUser || !currentUser.email) {
+        return { synced: false, streak: nextLocal };
+      }
+
       try {
-        const { data: rows } = await sb.from('study_leaderboard').select('*').limit(50);
-        if (!rows) return false;
-        const me = rows.find(r =>
-          (r.email && currentUser.email && r.email === currentUser.email) ||
-          (r.user_email && currentUser.email && r.user_email === currentUser.email) ||
-          (r.name && currentUser.name && r.name === currentUser.name) ||
-          (r.user_name && currentUser.name && r.user_name === currentUser.name)
-        );
-        if (me) {
-          const scoreCol = ['minutes', 'points', 'score', 'study_minutes'].find(k => typeof me[k] === 'number');
-          if (scoreCol) {
-            await sb.from('study_leaderboard').update({ [scoreCol]: me[scoreCol] + 1 }).eq('id', me.id);
-            if (typeof fetchLeaderboard === 'function') await fetchLeaderboard();
-            if (typeof loadLeaderboard === 'function') await loadLeaderboard();
-            return true;
+        const { data: existing } = await sb
+          .from('physics_streaks')
+          .select('*')
+          .eq('email', currentUser.email)
+          .maybeSingle();
+
+        let finalStreak = 1;
+        if (existing) {
+          if (existing.last_done_date === todayKey) {
+            finalStreak = existing.streak;
+          } else if (existing.last_done_date === yesterdayKey) {
+            finalStreak = (existing.streak || 0) + 1;
           }
         }
-      } catch (err) {
-        console.warn('Leaderboard sync skipped:', err);
+
+        await sb.from('physics_streaks').upsert({
+          email: currentUser.email,
+          user_name: currentUser.name || 'Thành viên',
+          user_role: currentUser.role || 'student',
+          streak: finalStreak,
+          last_done_date: todayKey,
+          updated_at: new Date().toISOString()
+        });
+
+        // Cộng thêm +1 điểm vào Bảng Vàng Chăm Học
+        const { data: lbRows } = await sb.from('study_leaderboard').select('*').limit(50);
+        if (lbRows) {
+          const me = lbRows.find(r =>
+            r.email === currentUser.email || r.user_email === currentUser.email ||
+            r.name === currentUser.name || r.user_name === currentUser.name
+          );
+          if (me) {
+            const scoreCol = ['minutes', 'points', 'score', 'study_minutes'].find(k => typeof me[k] === 'number');
+            if (scoreCol) {
+              await sb.from('study_leaderboard').update({ [scoreCol]: me[scoreCol] + 1 }).eq('id', me.id);
+              if (typeof fetchLeaderboard === 'function') await fetchLeaderboard();
+              if (typeof loadLeaderboard === 'function') await loadLeaderboard();
+            }
+          }
+        }
+
+        updateStreakBadge(finalStreak, true);
+        await loadStreakLeaderboard();
+        return { synced: true, streak: finalStreak };
+      } catch (e) {
+        console.warn('Cloud streak error:', e);
+        return { synced: false, streak: nextLocal };
       }
-      return false;
     }
 
     function renderDailyQuestion(idx) {
@@ -2741,7 +2933,7 @@ function escapeHtml(str) {
         optsBox.appendChild(btn);
       });
 
-      updateStreakUI();
+      updateStreakBadge(getLocalStreak(), localStorage.getItem('edushare_phy_done_date') === todayKey);
     }
 
     async function handleAnswer(chosenIdx, clickedBtn) {
@@ -2759,15 +2951,12 @@ function escapeHtml(str) {
       let bonusMsg = '';
 
       if (isCorrect && isBonusMode && localStorage.getItem('edushare_phy_done_date') !== todayKey) {
-        localStorage.setItem('edushare_phy_done_date', todayKey);
-        localStorage.setItem('edushare_phy_streak', String(getStreak() + 1));
-        updateStreakUI();
-        const synced = await syncLeaderboardBonus();
-        bonusMsg = synced
-          ? ' 🎉 <strong>Đã cộng +1 điểm lên Bảng Vàng Chăm Học!</strong>'
-          : ' 🎉 <strong>Hoàn thành thử thách hôm nay (+1 chuỗi ngày học)!</strong>';
+        const res = await recordCloudStreak();
+        bonusMsg = res.synced
+          ? ` 🎉 <strong>Đã ghi danh 🔥 ${res.streak} ngày lên BXH Chuỗi & +1p Bảng Vàng!</strong>`
+          : ` 🎉 <strong>Đã nối chuỗi 🔥 ${res.streak} ngày!</strong> (Đăng nhập để hiện tên lên BXH nhé)`;
         if (typeof showToast === 'function') {
-          showToast('🎯 Xuất sắc! Bạn đã hoàn thành thử thách Vật lý hôm nay!');
+          showToast(`🔥 Tuyệt vời! Chuỗi ôn tập của bạn hiện là ${res.streak} ngày!`);
         }
       }
 
@@ -2785,6 +2974,8 @@ function escapeHtml(str) {
     };
 
     renderDailyQuestion(currentQIdx);
+    loadStreakLeaderboard();
+    setTimeout(loadStreakLeaderboard, 1500);
   })();
 </script>
 

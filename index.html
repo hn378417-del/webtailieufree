@@ -2734,18 +2734,18 @@ function escapeHtml(str) {
     border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   }
 </style>
-<!-- NỀN VŨ TRỤ 4K SẮC NÉT & HIỆU ỨNG LƯỚT MƯỢT NHƯ VIDEO MẪU -->
+<!-- NỀN VŨ TRỤ 4K • MƯA SAO BĂNG ĐA SẮC • KHUNG NHÁY ĐEN TÍM -->
 <style>
   html {
     scroll-behavior: smooth;
   }
 
-  /* 1. HÌNH NỀN VŨ TRỤ & NÚI RỪNG CHUẨN 4K (3840PX) */
+  /* 1. HÌNH NỀN VŨ TRỤ & NÚI RỪNG 4K SẮC NÉT */
   html, body {
     min-height: 100vh;
-    background-color: #031016 !important;
+    background-color: #05030d !important;
     background-image:
-      linear-gradient(180deg, rgba(3, 16, 22, 0.25) 0%, rgba(6, 40, 51, 0.52) 55%, rgba(3, 16, 22, 0.88) 100%),
+      linear-gradient(180deg, rgba(5, 3, 13, 0.30) 0%, rgba(15, 7, 34, 0.58) 55%, rgba(5, 3, 13, 0.88) 100%),
       url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=3840&q=95') !important;
     background-attachment: fixed !important;
     background-size: cover !important;
@@ -2753,60 +2753,104 @@ function escapeHtml(str) {
     background-repeat: no-repeat !important;
   }
 
-  /* Thanh chỉ báo tiến độ lướt trang trên mép trên cùng */
+  /* Lớp Canvas Mưa Sao Băng Đa Sắc bay ở nền */
+  #meteor-shower-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Đưa toàn bộ khối nội dung nổi lên trên lớp sao băng */
+  header, nav, main, section, footer, .container, .wrap, .edushare-footer {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Thanh tiến trình lướt trang trên mép trên cùng */
   #scroll-progress-bar {
     position: fixed;
     top: 0;
     left: 0;
     height: 3px;
     width: 0%;
-    background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24);
+    background: linear-gradient(90deg, #1e1b4b, #9333ea, #ec4899, #38bdf8);
     z-index: 99999;
     pointer-events: none;
     transition: width 0.1s ease-out;
   }
 
-  /* Hiệu ứng kính mờ nổi bật cho các khung nội dung */
+  /* 2. HIỆU ỨNG NHÁY ĐEN - MÀU TÍM CHO TỪNG KHUNG NỘI DUNG */
+  @keyframes darkPurpleBorderPulse {
+    0%, 100% {
+      border-color: #160b2e;
+      box-shadow:
+        0 10px 28px rgba(5, 3, 15, 0.65),
+        0 0 10px rgba(30, 15, 65, 0.75),
+        inset 0 0 6px rgba(22, 11, 46, 0.25);
+    }
+    50% {
+      border-color: #a855f7;
+      box-shadow:
+        0 14px 36px rgba(5, 3, 15, 0.75),
+        0 0 22px rgba(168, 85, 247, 0.85),
+        0 0 40px rgba(124, 58, 237, 0.45),
+        inset 0 0 10px rgba(168, 85, 247, 0.22);
+    }
+  }
+
+  /* Áp dụng khung riêng & hiệu ứng nháy đen-tím cho mọi ô nội dung */
+  .card,
+  .panel-box,
   .daily-quiz-card,
   .streak-rank-card,
   .flip-deck-wrap,
   .roadmap-wrap,
-  .card,
-  .panel-box {
-    background: rgba(255, 255, 255, 0.91) !important;
+  .rm-phase-card,
+  .flip-front,
+  .flip-back,
+  .material-card,
+  .doc-card {
+    background: rgba(255, 255, 255, 0.92) !important;
     backdrop-filter: blur(14px) !important;
     -webkit-backdrop-filter: blur(14px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.58) !important;
-    box-shadow: 0 16px 38px rgba(3, 16, 22, 0.18) !important;
+    border: 2px solid #160b2e !important;
+    border-radius: 18px !important;
+    animation: darkPurpleBorderPulse 2.4s infinite ease-in-out !important;
   }
 
-  /* 2. HIỆU ỨNG TRỒI LÊN & HIỆN DẦN KHI LƯỚT CHUỘT (SCROLL REVEAL) */
+  /* Giữ màu tối sang trọng cho mặt sau thẻ lật 3D */
+  .flip-back {
+    background: linear-gradient(145deg, #090518 0%, #1e1042 100%) !important;
+  }
+
+  /* Nhịp nháy lệch pha nhẹ để các ô nhấp nháy sống động hơn */
+  .streak-rank-card,
+  .rm-phase-card:nth-child(2),
+  .flip-card:nth-child(even) .flip-front {
+    animation-delay: 0.8s !important;
+  }
+  .rm-phase-card:nth-child(3),
+  .flip-card:nth-child(3n) .flip-front {
+    animation-delay: 1.5s !important;
+  }
+
+  /* 3. HIỆU ỨNG TRỒI LÊN KHI LƯỚT CHUỘT */
   .edu-reveal {
     opacity: 0;
-    transform: translateY(32px) scale(0.985);
+    transform: translateY(28px) scale(0.985);
     transition:
-      opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: opacity, transform;
+      opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .edu-reveal.is-visible {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
 
-  /* Hiệu ứng nhấc nhẹ mượt mà khi di chuột vào từng thẻ */
-  .daily-quiz-card,
-  .streak-rank-card,
-  .flip-card,
-  .rm-phase-card {
-    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease !important;
-  }
-  .daily-quiz-card:hover,
-  .streak-rank-card:hover {
-    transform: translateY(-4px);
-  }
-
-  /* Bung chân trang QR tràn viền 100% chiều rộng màn hình */
+  /* Chân trang QR tràn viền kèm viền tím đồng bộ */
   .edushare-footer {
     width: 100vw !important;
     position: relative !important;
@@ -2815,19 +2859,106 @@ function escapeHtml(str) {
     margin-left: -50vw !important;
     margin-right: -50vw !important;
     margin-bottom: -40px !important;
-    background: linear-gradient(180deg, rgba(6, 40, 51, 0.94) 0%, #031016 100%) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+    background: linear-gradient(180deg, rgba(15, 7, 34, 0.95) 0%, #05030d 100%) !important;
+    border-top: 2px solid #7c3aed !important;
+    box-shadow: 0 -10px 30px rgba(124, 58, 237, 0.3) !important;
   }
 </style>
 
 <div id="scroll-progress-bar"></div>
+<canvas id="meteor-shower-canvas"></canvas>
 
 <script>
   (function () {
-    // 1. Kích hoạt hiệu ứng lướt hiện dần cho tất cả các khối & thẻ trên trang
+    // === 1. MƯA SAO BĂNG ĐA SẮC (7 MÀU) ===
+    const canvas = document.getElementById('meteor-shower-canvas');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      let W = (canvas.width = window.innerWidth);
+      let H = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      });
+
+      const METEOR_COLORS = [
+        { head: '#f3e8ff', tail: 'rgba(168, 85, 247, ' },  // Tím neon
+        { head: '#e0f2fe', tail: 'rgba(56, 189, 248, ' },  // Xanh cyan
+        { head: '#fce7f3', tail: 'rgba(244, 114, 182, ' }, // Hồng ánh sao
+        { head: '#fef9c3', tail: 'rgba(250, 204, 21, ' },  // Vàng kim
+        { head: '#d1fae5', tail: 'rgba(52, 211, 153, ' },  // Xanh ngọc
+        { head: '#ffedd5', tail: 'rgba(251, 146, 60, ' },  // Cam rực
+        { head: '#ffffff', tail: 'rgba(199, 210, 254, ' }  // Trắng xanh thiên hà
+      ];
+
+      function createMeteor(randomStart) {
+        const palette = METEOR_COLORS[Math.floor(Math.random() * METEOR_COLORS.length)];
+        const speed = 6 + Math.random() * 7;
+        const angle = (Math.PI / 180) * (32 + Math.random() * 14); // Bay chéo 32° - 46°
+        return {
+          x: randomStart ? Math.random() * (W + 300) - 150 : Math.random() * (W + 400) - 200,
+          y: randomStart ? Math.random() * H : -40 - Math.random() * 250,
+          len: 90 + Math.random() * 130,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 1.6 + Math.random() * 1.6,
+          alpha: 0.65 + Math.random() * 0.35,
+          palette
+        };
+      }
+
+      const meteors = Array.from({ length: 24 }, () => createMeteor(true));
+
+      function drawMeteors() {
+        ctx.clearRect(0, 0, W, H);
+
+        for (let i = 0; i < meteors.length; i++) {
+          const m = meteors[i];
+          const norm = Math.hypot(m.vx, m.vy);
+          const tailX = m.x - (m.vx / norm) * m.len;
+          const tailY = m.y - (m.vy / norm) * m.len;
+
+          // Vẽ đuôi sao băng chuyển sắc mượt
+          const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+          grad.addColorStop(0, `${m.palette.tail}${m.alpha})`);
+          grad.addColorStop(0.4, `${m.palette.tail}${m.alpha * 0.45})`);
+          grad.addColorStop(1, `${m.palette.tail}0)`);
+
+          ctx.beginPath();
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = m.size;
+          ctx.lineCap = 'round';
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+
+          // Vẽ đầu sao phát sáng
+          ctx.beginPath();
+          ctx.fillStyle = m.palette.head;
+          ctx.shadowColor = m.palette.head;
+          ctx.shadowBlur = 12;
+          ctx.arc(m.x, m.y, m.size * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          m.x += m.vx;
+          m.y += m.vy;
+
+          if (m.x - m.len > W || m.y - m.len > H) {
+            meteors[i] = createMeteor(false);
+          }
+        }
+
+        requestAnimationFrame(drawMeteors);
+      }
+      drawMeteors();
+    }
+
+    // === 2. HIỆU ỨNG TRỒI LÊN KHI LƯỚT CHUỘT ===
     function initSmoothScrollReveal() {
       const targets = document.querySelectorAll(
-        '.hero, .card, .panel-box, .daily-quiz-card, .streak-rank-card, .flip-deck-wrap, .flip-card, .roadmap-wrap, .rm-phase-card, .edushare-footer'
+        '.card, .panel-box, .daily-quiz-card, .streak-rank-card, .flip-deck-wrap, .flip-card, .roadmap-wrap, .rm-phase-card, .edushare-footer'
       );
 
       const observer = new IntersectionObserver(
@@ -2839,42 +2970,40 @@ function escapeHtml(str) {
             }
           });
         },
-        { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+        { threshold: 0.08, rootMargin: '0px 0px -25px 0px' }
       );
 
       targets.forEach((el, idx) => {
         el.classList.add('edu-reveal');
-        // Tạo độ trễ nối đuôi nhẹ cho các thẻ nằm cạnh nhau
-        el.style.transitionDelay = `${(idx % 3) * 90}ms`;
+        el.style.transitionDelay = `${(idx % 3) * 80}ms`;
         observer.observe(el);
       });
     }
 
-    // 2. Cập nhật thanh tiến trình lướt & chiều sâu Parallax của nền 4K
-    function onScrollEffects() {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    // === 3. THANH TIẾN TRÌNH & CHIỀU SÂU PARALLAX ===
+    window.addEventListener(
+      'scroll',
+      () => {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        const bar = document.getElementById('scroll-progress-bar');
+        if (bar) bar.style.width = `${pct}%`;
 
-      const bar = document.getElementById('scroll-progress-bar');
-      if (bar) bar.style.width = `${pct}%`;
-
-      // Dịch nhẹ nền theo nhịp cuộn để tạo cảm giác chiều sâu không gian
-      const yOffset = Math.round(scrollTop * 0.12);
-      document.body.style.backgroundPosition = `center calc(50% - ${yOffset}px)`;
-    }
+        const yOffset = Math.round(scrollTop * 0.12);
+        document.body.style.backgroundPosition = `center calc(50% - ${yOffset}px)`;
+      },
+      { passive: true }
+    );
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', initSmoothScrollReveal);
     } else {
       initSmoothScrollReveal();
     }
-    // Quét lại sau 1.2s cho các thẻ tải dữ liệu từ Supabase
     setTimeout(initSmoothScrollReveal, 1200);
-    window.addEventListener('scroll', onScrollEffects, { passive: true });
   })();
 </script>
-
 <section class="daily-phy-section" id="daily-physics-challenge">
   <div class="daily-phy-grid">
     <!-- Cột trái: Câu hỏi Vật lý 12 mỗi ngày -->

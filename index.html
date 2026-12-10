@@ -5113,7 +5113,7 @@ function escapeHtml(str) {
     if (!gate || !cord) return;
 
     const SESSION_KEY = 'edushare_auth_session';
-    const SESSION_MAX_AGE_MS = 5 * 60 * 60 * 1000; // 5 giờ (18.000.000 ms)
+    const SESSION_MAX_AGE_MS = 5 * 60 * 60 * 1000; // Tự động đăng xuất sau 5 giờ
 
     const hues = [45, 165, 195, 335, 220];
     let step = 0;
@@ -5174,10 +5174,30 @@ function escapeHtml(str) {
       }
     }
 
+    function translateAuthError(raw) {
+      if (!raw) return '';
+      const lower = raw.toLowerCase();
+      if (lower.includes('invalid login credentials')) return 'Sai Email hoặc Mật khẩu! Vui lòng kiểm tra lại.';
+      if (lower.includes('already registered') || lower.includes('already exists')) return 'Email này đã được đăng ký! Hãy chuyển sang tab Đăng nhập.';
+      if (lower.includes('email not confirmed')) return 'Email chưa được xác nhận! Hãy kiểm tra hộp thư đến của bạn.';
+      if (lower.includes('rate limit')) return 'Hệ thống đang giới hạn gửi email. Hãy thử lại sau ít phút.';
+      if (lower.includes('password') && lower.includes('6')) return 'Mật khẩu phải có ít nhất 6 ký tự.';
+      return raw;
+    }
+
     function isVisible(el) {
       if (!el) return false;
       const rect = el.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0;
+    }
+
+    function getSupabaseToken() {
+      try {
+        const key = Object.keys(localStorage).find(k => k.startsWith('sb-') && k.endsWith('-auth-token'));
+        return key ? localStorage.getItem(key) : null;
+      } catch (err) {
+        return null;
+      }
     }
 
     function saveSession(role, isGuest) {
@@ -5213,7 +5233,6 @@ function escapeHtml(str) {
         logoutBtn.click();
         bypassIntercept = false;
       }
-      // Xóa thêm token phiên đăng nhập cục bộ của Supabase nếu có
       try {
         Object.keys(localStorage).forEach(k => {
           if (k.startsWith('sb-') && k.endsWith('-auth-token')) {
@@ -5292,24 +5311,27 @@ function escapeHtml(str) {
       input.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    function isNativeLoggedIn() {
+    function isNativeLoggedIn(hadTokenBefore) {
       const outsideBtns = Array.from(document.querySelectorAll('button, a')).filter(el => !el.closest('#es-lamp-gate'));
       const hasLogout = outsideBtns.some(el => isVisible(el) && el.textContent.trim() === 'Đăng xuất');
-      const hasLogin = outsideBtns.some(el => isVisible(el) && el.textContent.trim() === 'Đăng nhập');
-      return hasLogout || !hasLogin;
+      const hasNewToken = !hadTokenBefore && !!getSupabaseToken();
+      return hasLogout || hasNewToken;
     }
 
-    function findNativeErrorText() {
+    function readModalError(modalBox) {
       if (capturedAlert) return capturedAlert;
-      const candidates = Array.from(document.querySelectorAll('[id*="toast"], [class*="toast"], [id*="alert"], [class*="alert"], [id*="error"], [class*="error"], p, div, span'))
-        .filter(el => !el.closest('#es-lamp-gate') && isVisible(el));
-
-      const found = candidates.find(el => {
-        if (el.children.length > 2) return false;
+      const nodes = Array.from(modalBox.querySelectorAll('p, div, span')).filter(el => !el.closest('#es-lamp-gate') && isVisible(el));
+      for (const el of nodes) {
+        if (el.children.length > 1) continue;
         const t = el.textContent.trim();
-        return t.length > 5 && t.length < 160 && /sai|lỗi|không đúng|tồn tại|đã được đăng ký|giới hạn|rate limit|invalid|error|thất bại|xác nhận|chưa/i.test(t);
-      });
-      return found ? found.textContent.trim() : '';
+        if (t.length < 5 || t.length > 180) continue;
+        // Bỏ qua các dòng tiêu đề và dòng chuyển tab ở đáy form gốc
+        if (/chưa có tài khoản|đã có tài khoản|đăng ký ngay|đăng nhập ngay|tối thiểu 6 ký tự|chọn vai trò/i.test(t)) continue;
+        if (/sai|lỗi|không đúng|tồn tại|đã được đăng ký|giới hạn|rate limit|invalid|error|thất bại|xác nhận|kiểm tra email/i.test(t)) {
+          return t;
+        }
+      }
+      return '';
     }
 
     window.submitLampAuth = function (e, mode) {
@@ -5322,9 +5344,10 @@ function escapeHtml(str) {
       const name = mode === 'signup' ? document.getElementById('es-lamp-signup-name').value.trim() : '';
       const submitBtn = document.getElementById(mode === 'login' ? 'es-lamp-login-btn' : 'es-lamp-signup-btn');
       const oldBtnText = submitBtn.textContent;
+      const hadTokenBefore = !!getSupabaseToken();
 
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Đang đồng bộ tài khoản...';
+      submitBtn.textContent = 'Đang kết nối tài khoản...';
 
       const outsideBtns = Array.from(document.querySelectorAll('button, a')).filter(el => !el.closest('#es-lamp-gate'));
       const headerTrigger = outsideBtns.find(el => {
@@ -5392,31 +5415,35 @@ function escapeHtml(str) {
 
         let waited = 0;
         const timer = setInterval(() => {
-          waited += 200;
-          if (isNativeLoggedIn()) {
+          waited += 250;
+          const liveErr = readModalError(modalBox);
+
+          if (isNativeLoggedIn(hadTokenBefore)) {
             clearInterval(timer);
             window.alert = origAlert;
             submitBtn.disabled = false;
             submitBtn.textContent = oldBtnText;
             saveSession(mode === 'signup' ? selectedRole : 'member', false);
             unlockLampGate(false);
-          } else if (waited >= 4000) {
+          } else if (liveErr && waited >= 600) {
             clearInterval(timer);
             window.alert = origAlert;
             submitBtn.disabled = false;
             submitBtn.textContent = oldBtnText;
-
-            const realErr = findNativeErrorText();
-            if (realErr) {
-              showLampError(realErr);
-            } else if (mode === 'signup') {
-              showLampError('Không thể tạo tài khoản. Hãy thử email khác hoặc bấm Đăng nhập ngay.');
-            } else {
-              showLampError('Email hoặc mật khẩu chưa khớp. Nếu chưa có tài khoản, hãy bấm Đăng ký ngay.');
-            }
+            showLampError(translateAuthError(liveErr));
+          } else if (waited >= 7000) {
+            clearInterval(timer);
+            window.alert = origAlert;
+            submitBtn.disabled = false;
+            submitBtn.textContent = oldBtnText;
+            showLampError(
+              mode === 'signup'
+                ? 'Không nhận được phản hồi tạo tài khoản. Hãy thử một email khác hoặc kiểm tra hộp thư xác nhận.'
+                : 'Đăng nhập không thành công. Hãy kiểm tra lại Email/Mật khẩu hoặc bấm Đăng ký ngay bên dưới.'
+            );
           }
-        }, 200);
-      }, 150);
+        }, 250);
+      }, 200);
     };
 
     document.querySelectorAll('.es-lamp-guest').forEach(btn => {
@@ -5450,18 +5477,16 @@ function escapeHtml(str) {
       }
     }, true);
 
-    // 1. Kiểm tra ngay khi tải trang (giữ phiên khi bấm F5, đăng xuất nếu quá 5 tiếng)
     const initialStatus = checkSessionValidity(true);
     if (initialStatus === 'none') {
       setTimeout(() => {
-        if (checkSessionValidity(false) === 'none' && isNativeLoggedIn()) {
+        if (checkSessionValidity(false) === 'none' && isNativeLoggedIn(false)) {
           saveSession('member', false);
           unlockLampGate(false);
         }
       }, 700);
     }
 
-    // 2. Tự động kiểm tra mỗi 15 giây khi đang ở trong web & ngay khi quay lại tab
     setInterval(() => checkSessionValidity(false), 15000);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) checkSessionValidity(false);

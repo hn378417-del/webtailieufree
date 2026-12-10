@@ -4592,5 +4592,788 @@ function escapeHtml(str) {
     animation: adminGlowPulse 1.6s infinite ease-in-out !important;
   }
 </style>
+<!-- CỔNG ĐĂNG NHẬP ĐÈN BÀN KÉO DÂY ĐỒNG BỘ TÀI KHOẢN GỐC -->
+<style>
+  #es-lamp-gate {
+    --hue: 45;
+    --accent: hsl(var(--hue), 92%, 58%);
+    --accent-glow: hsla(var(--hue), 95%, 62%, 0.34);
+    --accent-soft: hsla(var(--hue), 90%, 60%, 0.15);
+
+    position: fixed;
+    inset: 0;
+    z-index: 999990;
+    background: #07080b;
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 20px;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    user-select: none;
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease, background 0.5s ease;
+  }
+
+  #es-lamp-gate.on {
+    background: radial-gradient(
+      circle at 32% 38%,
+      hsla(var(--hue), 45%, 12%, 0.94) 0%,
+      #07080b 74%
+    );
+  }
+
+  #es-lamp-gate.is-unlocked {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .es-lamp-brand {
+    position: relative;
+    z-index: 5;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .es-lamp-brand h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.35);
+    transition: color 0.45s ease, text-shadow 0.45s ease;
+  }
+
+  #es-lamp-gate.on .es-lamp-brand h1 {
+    color: #f8fafc;
+    text-shadow: 0 0 24px var(--accent-glow);
+  }
+
+  .es-lamp-stage {
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    min-height: 440px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+  }
+
+  .es-lamp-cone {
+    position: absolute;
+    left: 115px;
+    top: 85px;
+    width: 650px;
+    height: 440px;
+    pointer-events: none;
+    opacity: 0;
+    transform-origin: 12% 4%;
+    transform: scale(0.92);
+    clip-path: polygon(8% 0%, 24% 0%, 100% 62%, 100% 100%, 0% 100%, 0% 48%);
+    background: radial-gradient(
+      ellipse at 16% 6%,
+      hsla(var(--hue), 98%, 70%, 0.42) 0%,
+      hsla(var(--hue), 92%, 58%, 0.16) 45%,
+      transparent 78%
+    );
+    filter: blur(8px);
+    transition: opacity 0.45s ease, transform 0.45s ease, background 0.45s ease;
+    z-index: 1;
+  }
+
+  #es-lamp-gate.on .es-lamp-cone {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .es-lamp-area {
+    position: relative;
+    z-index: 3;
+    width: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .es-lamp-svg {
+    width: 240px;
+    height: 360px;
+    overflow: visible;
+  }
+
+  .es-lamp-metal {
+    fill: #1b1f27;
+    stroke: #2c3340;
+    stroke-width: 1.5;
+    transition: fill 0.4s ease, stroke 0.4s ease;
+  }
+
+  #es-lamp-gate.on .es-lamp-metal {
+    fill: #272d38;
+    stroke: hsla(var(--hue), 40%, 48%, 0.55);
+  }
+
+  #es-shade-group {
+    cursor: pointer;
+    pointer-events: all;
+  }
+
+  .es-lamp-shade {
+    fill: #171a21;
+    stroke: #2e3543;
+    stroke-width: 1.5;
+    transition: fill 0.4s ease, stroke 0.4s ease, filter 0.4s ease;
+  }
+
+  #es-lamp-gate.on .es-lamp-shade {
+    fill: hsl(var(--hue), 28%, 22%);
+    stroke: var(--accent);
+    filter: drop-shadow(0 0 14px var(--accent-glow));
+  }
+
+  .es-lamp-bulb {
+    fill: #262a33;
+    transition: fill 0.35s ease, filter 0.35s ease;
+  }
+
+  #es-lamp-gate.on .es-lamp-bulb {
+    fill: hsl(var(--hue), 100%, 82%);
+    filter: drop-shadow(0 0 18px var(--accent));
+  }
+
+  #es-cord-group {
+    cursor: pointer;
+    pointer-events: all;
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  #es-cord-group.pulling {
+    transform: translateY(20px);
+  }
+
+  .es-cord-line {
+    stroke: #64748b;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .es-cord-knob {
+    fill: #94a3b8;
+    transition: fill 0.35s ease;
+  }
+
+  #es-lamp-gate.on .es-cord-knob {
+    fill: var(--accent);
+  }
+
+  .es-lamp-hint {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #94a3b8;
+    text-align: center;
+  }
+
+  .es-hue-dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  #es-lamp-gate.on .es-hue-dots {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .es-hue-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .es-hue-dot:hover,
+  .es-hue-dot.active {
+    transform: scale(1.25);
+    border-color: #ffffff;
+  }
+
+  .es-lamp-card {
+    position: relative;
+    z-index: 4;
+    width: 360px;
+    max-width: 100%;
+    background: rgba(17, 20, 28, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid hsla(var(--hue), 70%, 60%, 0.3);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow:
+      0 24px 50px rgba(0, 0, 0, 0.65),
+      0 0 32px var(--accent-soft);
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+    pointer-events: none;
+    transition:
+      opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.4s ease,
+      box-shadow 0.4s ease;
+  }
+
+  #es-lamp-gate.on .es-lamp-card {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .es-lamp-title {
+    margin: 0 0 4px 0;
+    font-size: 22px;
+    font-weight: 800;
+    text-align: center;
+    color: #ffffff;
+  }
+
+  .es-lamp-sub {
+    margin: 0 0 14px 0;
+    font-size: 12.5px;
+    text-align: center;
+    color: #94a3b8;
+  }
+
+  .es-lamp-alert {
+    display: none;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+    font-size: 12px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .es-lamp-group {
+    margin-bottom: 12px;
+  }
+
+  .es-lamp-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 5px;
+  }
+
+  .es-lamp-label-row a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 11.5px;
+  }
+
+  .es-lamp-input {
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(9, 11, 16, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #f8fafc;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .es-lamp-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .es-lamp-roles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .es-lamp-role-btn {
+    background: rgba(9, 11, 16, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 10px;
+    padding: 8px 6px;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .es-lamp-role-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #ffffff;
+  }
+
+  .es-lamp-submit {
+    width: 100%;
+    margin-top: 6px;
+    padding: 11px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #090b10;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 20px var(--accent-glow);
+    transition: transform 0.2s ease, filter 0.2s ease, background 0.4s ease;
+  }
+
+  .es-lamp-submit:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+  }
+
+  .es-lamp-submit:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  .es-lamp-guest {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: color 0.2s;
+  }
+
+  .es-lamp-guest:hover {
+    color: #ffffff;
+    text-decoration: underline;
+  }
+
+  .es-lamp-switch {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 12.5px;
+    color: #94a3b8;
+  }
+
+  .es-lamp-switch button {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 4px;
+    text-decoration: underline;
+  }
+
+  .es-lamp-hidden {
+    display: none !important;
+  }
+
+  @media (max-width: 680px) {
+    .es-lamp-stage { flex-direction: column; gap: 16px; }
+    .es-lamp-cone { left: 50%; transform: translateX(-50%); top: 70px; width: 340px; }
+    #es-lamp-gate.on .es-lamp-cone { transform: translateX(-50%) scale(1); }
+  }
+</style>
+
+<div id="es-lamp-gate">
+  <div class="es-lamp-brand">
+    <h1>EduShare Mở</h1>
+  </div>
+
+  <div class="es-lamp-stage">
+    <div class="es-lamp-cone"></div>
+
+    <div class="es-lamp-area">
+      <svg class="es-lamp-svg" viewBox="0 0 240 365">
+        <rect class="es-lamp-metal" x="55" y="340" width="120" height="12" rx="6" />
+        <rect class="es-lamp-metal" x="72" y="330" width="86" height="11" rx="5" />
+        <line x1="115" y1="330" x2="62" y2="205" stroke="#262c38" stroke-width="7" stroke-linecap="round" />
+        <line x1="62" y1="205" x2="122" y2="95" stroke="#262c38" stroke-width="7" stroke-linecap="round" />
+        <circle class="es-lamp-metal" cx="62" cy="205" r="8" />
+
+        <g id="es-shade-group" transform="rotate(-18 135 105)" onclick="window.esCycleLampHue && window.esCycleLampHue()">
+          <rect class="es-lamp-metal" x="125" y="74" width="20" height="14" rx="4" />
+          <ellipse class="es-lamp-bulb" cx="135" cy="128" rx="15" ry="9" />
+          <path class="es-lamp-shade" d="M 90 126 C 90 82, 180 82, 180 126 Z" />
+          <ellipse class="es-lamp-shade" cx="135" cy="126" rx="45" ry="7" />
+        </g>
+
+        <g id="es-cord-group" onclick="window.esToggleLamp && window.esToggleLamp()">
+          <rect x="142" y="120" width="44" height="125" fill="#000000" fill-opacity="0" />
+          <line class="es-cord-line" x1="164" y1="122" x2="164" y2="215" />
+          <circle class="es-cord-knob" cx="164" cy="222" r="7" />
+        </g>
+      </svg>
+
+      <div class="es-lamp-hint" id="es-lamp-hint">Kéo dây đèn để bật sáng</div>
+      <div class="es-hue-dots" id="es-hue-dots"></div>
+    </div>
+
+    <div class="es-lamp-card">
+      <div class="es-lamp-alert" id="es-lamp-error"></div>
+
+      <!-- Form Đăng Nhập -->
+      <form id="es-lamp-login-form" onsubmit="submitLampAuth(event, 'login')">
+        <h2 class="es-lamp-title">Welcome</h2>
+        <p class="es-lamp-sub">Đăng nhập vào kho học liệu EduShare Mở</p>
+
+        <div class="es-lamp-group">
+          <div class="es-lamp-label-row"><span>Email</span></div>
+          <input type="email" id="es-lamp-login-email" class="es-lamp-input" placeholder="hocsinh@edushare.vn" required />
+        </div>
+
+        <div class="es-lamp-group">
+          <div class="es-lamp-label-row">
+            <span>Mật khẩu</span>
+            <a href="#" onclick="event.preventDefault()">Quên mật khẩu?</a>
+          </div>
+          <input type="password" id="es-lamp-login-pass" class="es-lamp-input" placeholder="••••••••" required />
+        </div>
+
+        <button type="submit" id="es-lamp-login-btn" class="es-lamp-submit">Đăng nhập</button>
+        <button type="button" class="es-lamp-guest" onclick="unlockLampGate()">Vào xem nhanh với tư cách Khách →</button>
+
+        <div class="es-lamp-switch">
+          Chưa có tài khoản?
+          <button type="button" onclick="switchLampTab(true)">Đăng ký ngay</button>
+        </div>
+      </form>
+
+      <!-- Form Đăng Ký -->
+      <form id="es-lamp-signup-form" class="es-lamp-hidden" onsubmit="submitLampAuth(event, 'signup')">
+        <h2 class="es-lamp-title">Đăng ký tài khoản</h2>
+        <p class="es-lamp-sub">Chọn vai trò Học sinh hoặc Giáo viên để tham gia</p>
+
+        <div class="es-lamp-group">
+          <div class="es-lamp-label-row"><span>Họ và tên hiển thị</span></div>
+          <input type="text" id="es-lamp-signup-name" class="es-lamp-input" placeholder="VD: Nguyễn Đăng Khoa" required />
+        </div>
+
+        <div class="es-lamp-group">
+          <div class="es-lamp-label-row"><span>Email</span></div>
+          <input type="email" id="es-lamp-signup-email" class="es-lamp-input" placeholder="nhapemail@gmail.com" required />
+        </div>
+
+        <div class="es-lamp-group">
+          <div class="es-lamp-label-row"><span>Mật khẩu (tối thiểu 6 ký tự)</span></div>
+          <input type="password" id="es-lamp-signup-pass" class="es-lamp-input" placeholder="••••••" minlength="6" required />
+        </div>
+
+        <div class="es-lamp-group">
+          <div class="es-lamp-label-row"><span>Bạn tham gia với vai trò nào?</span></div>
+          <div class="es-lamp-roles">
+            <button type="button" class="es-lamp-role-btn selected" data-role="student" onclick="pickLampRole(this)">🎒 Tôi là Học sinh</button>
+            <button type="button" class="es-lamp-role-btn" data-role="teacher" onclick="pickLampRole(this)">👨‍🏫 Tôi là Giáo viên</button>
+          </div>
+        </div>
+
+        <button type="submit" id="es-lamp-signup-btn" class="es-lamp-submit">Tạo tài khoản</button>
+        <button type="button" class="es-lamp-guest" onclick="unlockLampGate()">Vào xem nhanh với tư cách Khách →</button>
+
+        <div class="es-lamp-switch">
+          Đã có tài khoản?
+          <button type="button" onclick="switchLampTab(false)">Đăng nhập ngay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const gate = document.getElementById('es-lamp-gate');
+    const cord = document.getElementById('es-cord-group');
+    const hintText = document.getElementById('es-lamp-hint');
+    const dotsWrap = document.getElementById('es-hue-dots');
+    const errBox = document.getElementById('es-lamp-error');
+    if (!gate || !cord) return;
+
+    const hues = [45, 165, 195, 335, 220];
+    let step = 0;
+    let isOn = false;
+    let selectedRole = 'student';
+    let bypassIntercept = false;
+    let capturedAlert = '';
+
+    dotsWrap.innerHTML = '';
+    hues.forEach((h, index) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'es-hue-dot' + (index === 0 ? ' active' : '');
+      dot.style.background = `hsl(${h}, 92%, 58%)`;
+      dot.title = 'Đổi màu ánh sáng';
+      dot.addEventListener('click', () => {
+        step = index;
+        applyHue(h);
+      });
+      dotsWrap.appendChild(dot);
+    });
+
+    function applyHue(hue) {
+      gate.style.setProperty('--hue', hue);
+      dotsWrap.querySelectorAll('.es-hue-dot').forEach((d, idx) => {
+        d.classList.toggle('active', hues[idx] === hue);
+      });
+    }
+
+    function setLamp(turnOn) {
+      isOn = turnOn;
+      gate.classList.toggle('on', isOn);
+      hintText.textContent = isOn
+        ? 'Bấm chao đèn để đổi màu • Kéo dây để tắt'
+        : 'Kéo dây đèn để bật sáng';
+    }
+
+    window.esToggleLamp = function () {
+      cord.classList.add('pulling');
+      setTimeout(() => cord.classList.remove('pulling'), 240);
+      setLamp(!isOn);
+    };
+
+    window.esCycleLampHue = function () {
+      if (!isOn) return;
+      step = (step + 1) % hues.length;
+      applyHue(hues[step]);
+    };
+
+    function showLampError(msg) {
+      if (!errBox) return;
+      if (!msg) {
+        errBox.style.display = 'none';
+        errBox.textContent = '';
+      } else {
+        errBox.textContent = msg;
+        errBox.style.display = 'block';
+      }
+    }
+
+    function isVisible(el) {
+      if (!el) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    }
+
+    function closeNativeAuthModal() {
+      const outside = Array.from(document.querySelectorAll('button, span, div')).filter(el => !el.closest('#es-lamp-gate'));
+      const closeBtn = outside.find(el => isVisible(el) && ['✕', '×', 'X'].includes(el.textContent.trim()));
+      if (closeBtn) {
+        closeBtn.click();
+        return;
+      }
+      const passInput = Array.from(document.querySelectorAll('input[type="password"]')).find(el => !el.closest('#es-lamp-gate') && isVisible(el));
+      if (passInput) {
+        const overlay = passInput.closest('.modal, .auth-modal, [id*="auth"], [id*="modal"]');
+        if (overlay) overlay.style.display = 'none';
+      }
+    }
+
+    window.switchLampTab = function (showSignUp) {
+      showLampError('');
+      document.getElementById('es-lamp-login-form').classList.toggle('es-lamp-hidden', showSignUp);
+      document.getElementById('es-lamp-signup-form').classList.toggle('es-lamp-hidden', !showSignUp);
+    };
+
+    window.pickLampRole = function (btn) {
+      selectedRole = btn.getAttribute('data-role') || 'student';
+      document.querySelectorAll('.es-lamp-role-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    };
+
+    window.unlockLampGate = function (isGuest) {
+      showLampError('');
+      if (isGuest) closeNativeAuthModal();
+      gate.classList.add('is-unlocked');
+    };
+
+    function setNativeInputValue(input, val) {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(input, val);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function isNativeLoggedIn() {
+      const outsideBtns = Array.from(document.querySelectorAll('button, a')).filter(el => !el.closest('#es-lamp-gate'));
+      const hasLogout = outsideBtns.some(el => isVisible(el) && el.textContent.trim() === 'Đăng xuất');
+      const hasLogin = outsideBtns.some(el => isVisible(el) && el.textContent.trim() === 'Đăng nhập');
+      return hasLogout || !hasLogin;
+    }
+
+    function findNativeErrorText(modalBox) {
+      if (capturedAlert) return capturedAlert;
+      const candidates = Array.from(document.querySelectorAll('[id*="toast"], [class*="toast"], [id*="alert"], [class*="alert"], [id*="error"], [class*="error"], p, div, span'))
+        .filter(el => !el.closest('#es-lamp-gate') && isVisible(el));
+
+      const found = candidates.find(el => {
+        if (el.children.length > 2) return false;
+        const t = el.textContent.trim();
+        return t.length > 5 && t.length < 160 && /sai|lỗi|không đúng|tồn tại|đã được đăng ký|giới hạn|rate limit|invalid|error|thất bại|xác nhận|chưa/i.test(t);
+      });
+      return found ? found.textContent.trim() : '';
+    }
+
+    window.submitLampAuth = function (e, mode) {
+      e.preventDefault();
+      showLampError('');
+      capturedAlert = '';
+
+      const email = document.getElementById(mode === 'login' ? 'es-lamp-login-email' : 'es-lamp-signup-email').value.trim();
+      const pass = document.getElementById(mode === 'login' ? 'es-lamp-login-pass' : 'es-lamp-signup-pass').value;
+      const name = mode === 'signup' ? document.getElementById('es-lamp-signup-name').value.trim() : '';
+      const submitBtn = document.getElementById(mode === 'login' ? 'es-lamp-login-btn' : 'es-lamp-signup-btn');
+      const oldBtnText = submitBtn.textContent;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Đang đồng bộ tài khoản...';
+
+      const outsideBtns = Array.from(document.querySelectorAll('button, a')).filter(el => !el.closest('#es-lamp-gate'));
+      const headerTrigger = outsideBtns.find(el => {
+        const t = el.textContent.trim();
+        return mode === 'signup' ? t === 'Đăng ký' : t === 'Đăng nhập';
+      });
+
+      if (headerTrigger) {
+        bypassIntercept = true;
+        headerTrigger.click();
+        bypassIntercept = false;
+      }
+
+      setTimeout(() => {
+        const allNativeInputs = Array.from(document.querySelectorAll('input')).filter(el => !el.closest('#es-lamp-gate') && isVisible(el));
+        const nativePass = allNativeInputs.find(el => el.type === 'password');
+
+        let modalBox = nativePass ? nativePass.parentElement : null;
+        while (modalBox && modalBox !== document.body) {
+          if (modalBox.querySelectorAll('input').length >= 2 && modalBox.querySelectorAll('button').length >= 1) break;
+          modalBox = modalBox.parentElement;
+        }
+        if (!modalBox || modalBox === document.body) modalBox = document.body;
+
+        const boxInputs = Array.from(modalBox.querySelectorAll('input')).filter(el => !el.closest('#es-lamp-gate') && isVisible(el));
+
+        if (mode === 'signup') {
+          const nativeName = boxInputs.find(el => (el.type === 'text' || !el.type) && el !== nativePass);
+          if (nativeName && name) setNativeInputValue(nativeName, name);
+
+          const roleWord = selectedRole === 'teacher' ? 'Giáo viên' : 'Học sinh';
+          const roleBtn = Array.from(modalBox.querySelectorAll('button, div')).find(
+            el => !el.closest('#es-lamp-gate') && isVisible(el) && el.textContent.includes('Tôi là ' + roleWord)
+          );
+          if (roleBtn) roleBtn.click();
+        }
+
+        const nativeEmail = boxInputs.find(
+          el => el !== nativePass && (el.type === 'email' || (el.placeholder && /email|@/i.test(el.placeholder)))
+        ) || boxInputs.find(el => el !== nativePass && el.type === 'text');
+
+        if (nativeEmail && email) setNativeInputValue(nativeEmail, email);
+        if (nativePass && pass) setNativeInputValue(nativePass, pass);
+
+        const boxBtns = Array.from(modalBox.querySelectorAll('button')).filter(
+          b => !b.closest('#es-lamp-gate') && !b.closest('header') && !b.closest('nav') && isVisible(b)
+        );
+        const nativeActionBtn = boxBtns.find(b => {
+          const txt = b.textContent.trim();
+          if (txt.includes('Tôi là ') || ['✕', '×', 'X'].includes(txt)) return false;
+          if (mode === 'signup') return /tạo tài khoản|đăng ký/i.test(txt) && !/ngay/i.test(txt);
+          return /đăng nhập/i.test(txt) && !/ngay/i.test(txt);
+        }) || boxBtns.find(b => b.type === 'submit');
+
+        // Bắt thông báo alert() nếu hệ thống gốc gọi hộp thoại cảnh báo
+        const origAlert = window.alert;
+        window.alert = function (msg) {
+          capturedAlert = String(msg || '');
+        };
+
+        if (nativeActionBtn) {
+          nativeActionBtn.click();
+        } else if (nativePass && nativePass.closest('form')) {
+          nativePass.closest('form').requestSubmit();
+        }
+
+        let waited = 0;
+        const timer = setInterval(() => {
+          waited += 200;
+          if (isNativeLoggedIn()) {
+            clearInterval(timer);
+            window.alert = origAlert;
+            submitBtn.disabled = false;
+            submitBtn.textContent = oldBtnText;
+            unlockLampGate(false);
+          } else if (waited >= 4000) {
+            clearInterval(timer);
+            window.alert = origAlert;
+            submitBtn.disabled = false;
+            submitBtn.textContent = oldBtnText;
+
+            const realErr = findNativeErrorText(modalBox);
+            if (realErr) {
+              showLampError(realErr);
+            } else if (mode === 'signup') {
+              showLampError('Không thể tạo tài khoản (email có thể đã tồn tại hoặc Supabase đang giới hạn gửi mail). Hãy thử một email khác hoặc bấm Đăng nhập ngay.');
+            } else {
+              showLampError('Email hoặc mật khẩu chưa khớp. Nếu chưa có tài khoản, hãy bấm Đăng ký ngay bên dưới.');
+            }
+          }
+        }, 200);
+      }, 150);
+    };
+
+    // Gắn sự kiện cho nút "Vào xem nhanh với tư cách Khách"
+    document.querySelectorAll('.es-lamp-guest').forEach(btn => {
+      btn.setAttribute('onclick', 'unlockLampGate(true)');
+    });
+
+    document.addEventListener('click', function (e) {
+      if (bypassIntercept) return;
+      const btn = e.target.closest('button, a');
+      if (!btn || btn.closest('#es-lamp-gate') || btn.closest('#ideal-gas-lab')) return;
+      const label = btn.textContent.trim();
+
+      if (label === 'Đăng nhập') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        switchLampTab(false);
+        gate.classList.remove('is-unlocked');
+        setTimeout(() => setLamp(true), 80);
+      } else if (label === 'Đăng ký') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        switchLampTab(true);
+        gate.classList.remove('is-unlocked');
+        setTimeout(() => setLamp(true), 80);
+      } else if (label === 'Đăng xuất') {
+        setTimeout(() => {
+          setLamp(false);
+          gate.classList.remove('is-unlocked');
+        }, 200);
+      }
+    }, true);
+  })();
+</script>
 </body>
 </html>

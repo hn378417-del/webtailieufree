@@ -5112,6 +5112,9 @@ function escapeHtml(str) {
     const errBox = document.getElementById('es-lamp-error');
     if (!gate || !cord) return;
 
+    const SESSION_KEY = 'edushare_auth_session';
+    const SESSION_MAX_AGE_MS = 5 * 60 * 60 * 1000; // 5 giờ (18.000.000 ms)
+
     const hues = [45, 165, 195, 335, 220];
     let step = 0;
     let isOn = false;
@@ -5177,6 +5180,76 @@ function escapeHtml(str) {
       return rect.width > 0 && rect.height > 0;
     }
 
+    function saveSession(role, isGuest) {
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          loggedInAt: Date.now(),
+          role: role || 'student',
+          isGuest: !!isGuest
+        }));
+      } catch (err) {}
+    }
+
+    function clearSession() {
+      try {
+        localStorage.removeItem(SESSION_KEY);
+      } catch (err) {}
+    }
+
+    function getSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function triggerNativeLogout() {
+      const outsideBtns = Array.from(document.querySelectorAll('button, a')).filter(el => !el.closest('#es-lamp-gate'));
+      const logoutBtn = outsideBtns.find(el => isVisible(el) && el.textContent.trim() === 'Đăng xuất');
+      if (logoutBtn) {
+        bypassIntercept = true;
+        logoutBtn.click();
+        bypassIntercept = false;
+      }
+      // Xóa thêm token phiên đăng nhập cục bộ của Supabase nếu có
+      try {
+        Object.keys(localStorage).forEach(k => {
+          if (k.startsWith('sb-') && k.endsWith('-auth-token')) {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (err) {}
+    }
+
+    function forceExpireLogout() {
+      clearSession();
+      triggerNativeLogout();
+      switchLampTab(false);
+      gate.classList.remove('is-unlocked');
+      setLamp(true);
+      showLampError('Phiên đăng nhập đã hết hạn sau 5 giờ. Vui lòng đăng nhập lại!');
+    }
+
+    function checkSessionValidity(isInitialLoad) {
+      const session = getSession();
+      if (!session || !session.loggedInAt) return 'none';
+
+      const elapsed = Date.now() - session.loggedInAt;
+      if (elapsed >= SESSION_MAX_AGE_MS) {
+        forceExpireLogout();
+        return 'expired';
+      }
+
+      if (isInitialLoad) {
+        gate.style.transition = 'none';
+        gate.classList.add('is-unlocked');
+        setTimeout(() => { gate.style.transition = ''; }, 60);
+      }
+      return 'valid';
+    }
+
     function closeNativeAuthModal() {
       const outside = Array.from(document.querySelectorAll('button, span, div')).filter(el => !el.closest('#es-lamp-gate'));
       const closeBtn = outside.find(el => isVisible(el) && ['✕', '×', 'X'].includes(el.textContent.trim()));
@@ -5205,7 +5278,10 @@ function escapeHtml(str) {
 
     window.unlockLampGate = function (isGuest) {
       showLampError('');
-      if (isGuest) closeNativeAuthModal();
+      if (isGuest) {
+        closeNativeAuthModal();
+        saveSession('guest', true);
+      }
       gate.classList.add('is-unlocked');
     };
 
@@ -5223,7 +5299,7 @@ function escapeHtml(str) {
       return hasLogout || !hasLogin;
     }
 
-    function findNativeErrorText(modalBox) {
+    function findNativeErrorText() {
       if (capturedAlert) return capturedAlert;
       const candidates = Array.from(document.querySelectorAll('[id*="toast"], [class*="toast"], [id*="alert"], [class*="alert"], [id*="error"], [class*="error"], p, div, span'))
         .filter(el => !el.closest('#es-lamp-gate') && isVisible(el));
@@ -5303,7 +5379,6 @@ function escapeHtml(str) {
           return /đăng nhập/i.test(txt) && !/ngay/i.test(txt);
         }) || boxBtns.find(b => b.type === 'submit');
 
-        // Bắt thông báo alert() nếu hệ thống gốc gọi hộp thoại cảnh báo
         const origAlert = window.alert;
         window.alert = function (msg) {
           capturedAlert = String(msg || '');
@@ -5323,6 +5398,7 @@ function escapeHtml(str) {
             window.alert = origAlert;
             submitBtn.disabled = false;
             submitBtn.textContent = oldBtnText;
+            saveSession(mode === 'signup' ? selectedRole : 'member', false);
             unlockLampGate(false);
           } else if (waited >= 4000) {
             clearInterval(timer);
@@ -5330,20 +5406,19 @@ function escapeHtml(str) {
             submitBtn.disabled = false;
             submitBtn.textContent = oldBtnText;
 
-            const realErr = findNativeErrorText(modalBox);
+            const realErr = findNativeErrorText();
             if (realErr) {
               showLampError(realErr);
             } else if (mode === 'signup') {
-              showLampError('Không thể tạo tài khoản (email có thể đã tồn tại hoặc Supabase đang giới hạn gửi mail). Hãy thử một email khác hoặc bấm Đăng nhập ngay.');
+              showLampError('Không thể tạo tài khoản. Hãy thử email khác hoặc bấm Đăng nhập ngay.');
             } else {
-              showLampError('Email hoặc mật khẩu chưa khớp. Nếu chưa có tài khoản, hãy bấm Đăng ký ngay bên dưới.');
+              showLampError('Email hoặc mật khẩu chưa khớp. Nếu chưa có tài khoản, hãy bấm Đăng ký ngay.');
             }
           }
         }, 200);
       }, 150);
     };
 
-    // Gắn sự kiện cho nút "Vào xem nhanh với tư cách Khách"
     document.querySelectorAll('.es-lamp-guest').forEach(btn => {
       btn.setAttribute('onclick', 'unlockLampGate(true)');
     });
@@ -5367,12 +5442,30 @@ function escapeHtml(str) {
         gate.classList.remove('is-unlocked');
         setTimeout(() => setLamp(true), 80);
       } else if (label === 'Đăng xuất') {
+        clearSession();
         setTimeout(() => {
           setLamp(false);
           gate.classList.remove('is-unlocked');
         }, 200);
       }
     }, true);
+
+    // 1. Kiểm tra ngay khi tải trang (giữ phiên khi bấm F5, đăng xuất nếu quá 5 tiếng)
+    const initialStatus = checkSessionValidity(true);
+    if (initialStatus === 'none') {
+      setTimeout(() => {
+        if (checkSessionValidity(false) === 'none' && isNativeLoggedIn()) {
+          saveSession('member', false);
+          unlockLampGate(false);
+        }
+      }, 700);
+    }
+
+    // 2. Tự động kiểm tra mỗi 15 giây khi đang ở trong web & ngay khi quay lại tab
+    setInterval(() => checkSessionValidity(false), 15000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) checkSessionValidity(false);
+    });
   })();
 </script>
 </body>

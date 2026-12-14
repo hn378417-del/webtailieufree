@@ -3632,21 +3632,27 @@ function escapeHtml(str) {
         return;
       }
 
-      listEl.innerHTML = data.map((row, idx) => {
-        const activeStreak = (row.last_done_date === todayKey || row.last_done_date === yesterdayKey) ? row.streak : 0;
-        const rankIcon = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
-        const topClass = idx === 0 ? 'top-1' : (idx === 1 ? 'top-2' : (idx === 2 ? 'top-3' : ''));
-        const roleIcon = row.user_role === 'admin' ? '🛡️' : (row.user_role === 'teacher' ? '👩‍🏫' : '🎓');
-        return `
-          <div class="sr-row ${topClass}">
-            <div class="sr-user">
-              <span>${rankIcon}</span>
-              <span class="sr-name">${roleIcon} ${esc(row.user_name)}</span>
-            </div>
-            <span class="sr-pill">🔥 ${activeStreak} ngày</span>
-          </div>
-        `;
-      }).join('');
+      const rankedList = data
+    .map(row => ({
+      ...row,
+      activeStreak: (row.last_done_date === todayKey || row.last_done_date === yesterdayKey) ? row.streak : 0
+    }))
+    .sort((a, b) => b.activeStreak - a.activeStreak);
+
+  listEl.innerHTML = rankedList.map((row, idx) => {
+    const rankIcon = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+    const topClass = idx === 0 ? 'top-1' : (idx === 1 ? 'top-2' : (idx === 2 ? 'top-3' : ''));
+    const roleIcon = row.user_role === 'admin' ? '🛡️' : (row.user_role === 'teacher' ? '👨‍🏫' : '🎒');
+    return `
+      <div class="sr-row ${topClass}">
+        <div class="sr-user">
+          <span>${rankIcon}</span>
+          <span class="sr-name">${roleIcon} ${esc(row.user_name)}</span>
+        </div>
+        <span class="sr-pill">🔥 ${row.activeStreak} ngày</span>
+      </div>
+    `;
+  }).join('');
 
      if (typeof currentUser !== 'undefined' && currentUser && currentUser.email) {
         const mine = data.find(r => r.email === currentUser.email);
